@@ -575,6 +575,12 @@ model Delivery {
     purchaseOrderId String?  @map("purchase_order_id")
     supplierName    String?  @map("supplier_name")
     receivedById    String   @map("received_by_id")
+    /// T16B part 5: COUNTING (half counted, saved), TAKEN_IN; goods nobody ordered need a second name.
+    state           String   @default("TAKEN_IN")
+    notOrdered      Boolean  @default(false) @map("not_ordered")
+    secondById      String?  @map("second_by_id")
+    draft           Json?
+    pausedAt        DateTime? @map("paused_at")
     createdAt       DateTime @default(now()) @map("created_at")
 
     lines DeliveryLine[]
@@ -597,6 +603,9 @@ model DeliveryLine {
     averageAfter        Decimal  @map("average_after") @db.Decimal(18, 6)
     costChanged         Boolean  @default(false) @map("cost_changed")
     changePct           Decimal? @map("change_pct") @db.Decimal(9, 2)
+    /// T16B part 5: the date on the box, and pieces beside the amount.
+    useBy               String?  @map("use_by")
+    pieces              Int?
 
     delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Restrict)
 

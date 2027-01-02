@@ -15,7 +15,7 @@ import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { refundShares } from '../../common/money/refund-shares';
 import { clock } from '../../common/clock';
-import { dayHere } from '../../common/day/day-here';
+import { dayHere, dayStartsAt } from '../../common/day/day-here';
 import { CreateRefundDto, ApproveRefundDto, PostCloseVoidDto } from './dto';
 import { ApprovalRequestsService, ANSWER_MANAGER_KEY, sameBusinessDay } from '../approval-requests';
 
@@ -158,7 +158,30 @@ export class RefundsService implements OnModuleInit {
     const isManager = permissions.includes(ANSWER_MANAGER_KEY);
     // T21A-D31: who may refund at once keeps T6's line, the cut-off hour of the clock (RT6 proves
     // the minute either side of it); the refund itself is stamped on the house's day (dayHere).
-    const sameDay = sameBusinessDay(closedAt, clock.now(), endsHour);
+    // T16B part 0h (V3-108): the same day is the house's day. A bill of a night that is still the
+    // day here now (a supervisor still on it at 06:00) is refunded at once; a bill without a day
+    // (made before T21A), or whose payment's moment lies before its own day began (a moment
+    // moved back by hand, as the browser suites of T8 do), keeps the clock's line.
+    const billDay = payment.tradingDay ?? order.tradingDay ?? null;
+    // The bill's day begins at its cut-off, or earlier when it was opened early (by hand, or for a
+    // bill carried over): a payment taken in that early hour is still of its own day.
+    const billDayRow = billDay
+      ? await this.prisma.businessDay.findUnique({
+          where: { branchId_day: { branchId: ctx.branchId, day: billDay } },
+          select: { openedAt: true },
+        })
+      : null;
+    const cutOff = billDay ? dayStartsAt(billDay, endsHour) : null;
+    const dayBegan =
+      cutOff && billDayRow?.openedAt && billDayRow.openedAt < cutOff ? billDayRow.openedAt : cutOff;
+    const dayFitsMoment = dayBegan !== null && closedAt >= dayBegan;
+    const sameDay = dayFitsMoment
+      ? (
+          await this.prisma.$transaction((tx) =>
+            dayHere(tx, ctx, { userId, open: false, early: true }),
+          )
+        ).day === billDay
+      : sameBusinessDay(closedAt, clock.now(), endsHour);
     const autoApprove = isManager || sameDay;
     // J1 (RF S16 strict, D8): a mobile-money refund is given back only when the network's
     // reference for the send is typed. Agreed without one, it waits (PENDING, approvedById set).

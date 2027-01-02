@@ -413,6 +413,7 @@ export class TillsService implements OnModuleInit {
         tillId: till.id,
         byUserId: userId,
         reason: dto.varianceReason ?? null,
+        otherDays: await this.otherDaysOf(till.id, ctx),
       });
     }
 
@@ -471,10 +472,14 @@ export class TillsService implements OnModuleInit {
     const till = await this.getTillById(tillId, ctx);
 
     const expectedCash = await this.computeExpectedCash(till.id, till.openingFloat, ctx);
+    // T16B parts 0a and 0b: new fields beside the old ones.
+    const other = await this.otherDaysOf(till.id, ctx);
 
     return {
       ...till,
       computedExpectedCash: expectedCash.toString(),
+      lateCash: other.lateCash,
+      fromOtherDays: other.fromOtherDays,
     };
   }
 
@@ -549,13 +554,18 @@ export class TillsService implements OnModuleInit {
 
     // Cash taken on this till during its window. RF B4: a cash payment refunded since (now
     // REFUNDED) was still taken into the drawer; its refund is subtracted below, once.
-    const cashPayments = await db.payment.findMany({
+    const inWindow = await db.payment.findMany({
       where: {
         ...onThisTill,
         status: { in: ['COMPLETED', 'REFUNDED'] },
         createdAt: { gte: timeStart, lte: timeEnd },
       },
     });
+    // T16B part 0b (V3-110): cash rung for another night belongs to that night's drawer, never to
+    // the drawer open now. A payment of another day stays here only when that day has no drawer of
+    // this code (the cash came into this one: 0a, a night that let go); T21A counted by the clock.
+    const elsewhere = await this.daysWithOwnDrawer(db, ctx, till, inWindow);
+    const cashPayments = inWindow.filter((p) => !elsewhere.has(p.tradingDay ?? ''));
 
     let cashSales = new Decimal(0);
     for (const p of cashPayments) {
@@ -620,5 +630,83 @@ export class TillsService implements OnModuleInit {
       .sub(refundCashOut)
       .sub(refundPayout)
       .sub(paidOut);
+  }
+
+  /** The days, other than this drawer's own, that had a drawer of the same code. */
+  private async daysWithOwnDrawer(
+    db: Prisma.TransactionClient | PrismaService,
+    ctx: BranchContext,
+    till: { id: string; tillCode: string; businessDay: string | null },
+    payments: { tradingDay: string | null }[],
+  ) {
+    const other = [
+      ...new Set(
+        payments
+          .map((p) => p.tradingDay)
+          .filter((d): d is string => !!d && !!till.businessDay && d !== till.businessDay),
+      ),
+    ];
+    if (!other.length) return new Set<string>();
+    const codes = Array.from(new Set([till.tillCode, normalizeTillCode(till.tillCode)]));
+    const rows = await db.tillSession.findMany({
+      where: {
+        branchId: ctx.branchId,
+        orgId: ctx.organizationId,
+        tillCode: { in: codes },
+        businessDay: { in: other },
+        id: { not: till.id },
+      },
+      select: { businessDay: true },
+    });
+    return new Set(rows.map((r) => r.businessDay ?? ''));
+  }
+
+  /**
+   * T16B parts 0a and 0b: what the drawer's paper says beside its figure. `lateCash`: cash rung
+   * for this drawer's night after the drawer was counted (a late entry), which belongs to this
+   * night and never to the drawer open now. `fromOtherDays`: cash of another day that came into
+   * this drawer because that day had no drawer of its own (a night that let go), by day.
+   */
+  async otherDaysOf(tillId: string, ctx: BranchContext) {
+    const till = await this.prisma.tillSession.findFirst({
+      where: { id: tillId, branchId: ctx.branchId, orgId: ctx.organizationId },
+    });
+    if (!till) return { lateCash: '0.00', fromOtherDays: [] as { day: string; cash: string }[] };
+    const codes = Array.from(new Set([till.tillCode, normalizeTillCode(till.tillCode)]));
+    const code: Prisma.PaymentWhereInput = {
+      branchId: ctx.branchId,
+      orgId: ctx.organizationId,
+      method: PaymentMethod.CASH,
+      status: { in: ['COMPLETED', 'REFUNDED'] },
+      OR: [{ tillCode: { in: codes } }, { tillCode: null }],
+    };
+    const late =
+      till.businessDay && till.closedAt
+        ? await this.prisma.payment.findMany({
+            where: { ...code, tradingDay: till.businessDay, createdAt: { gt: till.closedAt } },
+            select: { amount: true },
+          })
+        : [];
+    const lateCash = late.reduce((a, p) => a.add(p.amount), new Decimal(0));
+    const inWindow = await this.prisma.payment.findMany({
+      where: {
+        ...code,
+        createdAt: { gte: till.openedAt, lte: till.closedAt ?? clock.now() },
+      },
+      select: { amount: true, tradingDay: true },
+    });
+    const elsewhere = await this.daysWithOwnDrawer(this.prisma, ctx, till, inWindow);
+    const byDay = new Map<string, Decimal>();
+    for (const p of inWindow) {
+      if (!p.tradingDay || !till.businessDay || p.tradingDay === till.businessDay) continue;
+      if (elsewhere.has(p.tradingDay)) continue;
+      byDay.set(p.tradingDay, (byDay.get(p.tradingDay) ?? new Decimal(0)).add(p.amount));
+    }
+    return {
+      lateCash: lateCash.toFixed(2),
+      fromOtherDays: [...byDay.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([day, cash]) => ({ day, cash: cash.toFixed(2) })),
+    };
   }
 }

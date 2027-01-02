@@ -1,0 +1,7 @@
+one dish up: salad up at 2027-01-01T12:05:05.037Z, tilapia still cooking
+allergy read: stamped with the chef and the time
+how long: chef may not ask (403); asked by the waiter, answered "7 minutes" (a second answer 409); "10 minutes more" moves the time by 10:00
+cook first: waiter 403, chef 403, no reason 400; head chef 201 "guest has a flight", TICKET_FIRST alert raised
+ingredient finished (fish): waiter 403; chef took 3 lines off, dishes 2 sold out, 3 orders' waiters told; the salad stays; the bill lines stay for the waiter
+adding the finished tilapia afterwards: 409
+late: usual 20 + venue 5 = 25 minutes; a dish without its own minutes keeps the 15 of before; one function in measures and the table state

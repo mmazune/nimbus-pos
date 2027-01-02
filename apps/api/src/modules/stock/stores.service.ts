@@ -149,6 +149,11 @@ export class StoresService {
       update: { storeId },
       create: { branchId: ctx.branchId, station, storeId },
     });
+    // T16B part 2: the station record of the same code takes the same store (one answer, not two).
+    await this.prisma.station.updateMany({
+      where: { branchId: ctx.branchId, code: station },
+      data: { storeId },
+    });
     await this.audit.log({
       actorUserId: me.id,
       action: 'STATION_STORE_LINKED',
@@ -698,10 +703,31 @@ export class StoresService {
       purchaseOrderId?: string;
       supplierName?: string;
       storeId?: string;
-      lines: ({ inventoryItemId: string; unitCost: string } & AmountIn)[];
+      lines: ({
+        inventoryItemId: string;
+        unitCost: string;
+        useBy?: string;
+        pieces?: number;
+      } & AmountIn)[];
+      /** T16B part 5: the half-counted delivery this finishes (its row is taken in, not made again). */
+      draftId?: string;
+      /** T16B part 5: goods nobody ordered take a second name (a supervisor's PIN), now or after. */
+      secondPin?: string;
     },
   ) {
     if (!dto.lines?.length) throw new BadRequestException('A delivery has at least one line');
+    const secondById = dto.secondPin
+      ? await this.stock.approverFromPin(ctx, dto.secondPin, me.id)
+      : null;
+    const draft = dto.draftId
+      ? await this.prisma.delivery.findFirst({ where: { id: dto.draftId, branchId: ctx.branchId } })
+      : null;
+    if (dto.draftId && !draft) throw new NotFoundException('No such delivery being counted');
+    if (draft && draft.state !== 'COUNTING')
+      throw new ConflictException({
+        code: 'TAKEN_IN',
+        message: 'This delivery was taken in already',
+      });
     const store = dto.storeId
       ? await this.store(ctx, dto.storeId)
       : await this.stock.mainStore(this.prisma, ctx);
@@ -735,17 +761,33 @@ export class StoresService {
           });
         }
       }
-      const d = await tx.delivery.create({
-        data: {
-          orgId: ctx.organizationId,
-          branchId: ctx.branchId,
-          number: await allocateNumber(tx, 'delivery', ctx.branchId),
-          storeId: store.id,
-          purchaseOrderId: po?.id ?? null,
-          supplierName: dto.supplierName ?? po?.supplierName ?? null,
-          receivedById: me.id,
-        },
-      });
+      const head = {
+        number: await allocateNumber(tx, 'delivery', ctx.branchId),
+        storeId: store.id,
+        purchaseOrderId: po?.id ?? null,
+        supplierName: dto.supplierName ?? po?.supplierName ?? null,
+        receivedById: me.id,
+        // T16B part 5 (T16B-D26): goods with no order are marked and need a second name.
+        notOrdered: !po,
+        secondById: po ? null : secondById,
+        state: 'TAKEN_IN',
+      };
+      const d = draft
+        ? await tx.delivery.update({
+            where: { id: draft.id },
+            data: { ...head, draft: Prisma.JsonNull },
+          })
+        : await tx.delivery.create({
+            data: { orgId: ctx.organizationId, branchId: ctx.branchId, ...head },
+          });
+      if (!po && !secondById)
+        await this.alerts?.raise(tx, ctx, {
+          kind: 'STOCK_SECOND_NAME' as any,
+          subjectType: 'Delivery',
+          subjectId: d.id,
+          summary: `Goods nobody ordered came in from ${head.supplierName ?? 'a supplier'}: a second name signs them`,
+          payload: { deliveryId: d.id, receivedById: me.id },
+        });
       // The items' rows are locked (in id order, so two deliveries never deadlock)
       // before their average is read, so deliveries at once each weigh in.
       for (const itemId of [...new Set(dto.lines.map((x) => x.inventoryItemId))].sort()) {
@@ -812,6 +854,8 @@ export class StoresService {
             averageAfter: avgAfter,
             costChanged,
             changePct,
+            useBy: l.useBy ?? null,
+            pieces: l.pieces ?? null,
           },
         });
         await tx.inventoryItem.update({ where: { id: item.id }, data: { costPerBase: avgAfter } });

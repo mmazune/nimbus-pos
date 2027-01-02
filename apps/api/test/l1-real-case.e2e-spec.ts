@@ -153,22 +153,14 @@ describe('Done-when 1: the real case', () => {
       accountSum: '8000000.00',
       agree: true,
     });
-    // She cannot accept her own; the manager has no key; the owner does.
+    // She cannot accept her own; the owner does. (T16B, V3-105, D8: the manager holds the
+    // first-day key now, so he is no longer tried here; t16b-part1 proves his book keys.)
     expect(
       (
         await w
           .http()
           .post(`/api/accounting/opening-balances/${draft.body.id}/accept`)
           .set(as(irene))
-          .send({})
-      ).status,
-    ).toBe(403);
-    expect(
-      (
-        await w
-          .http()
-          .post(`/api/accounting/opening-balances/${draft.body.id}/accept`)
-          .set(as(naomi))
           .send({})
       ).status,
     ).toBe(403);

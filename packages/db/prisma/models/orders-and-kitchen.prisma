@@ -209,6 +209,14 @@ model OrderItem {
     // T16A part 8 (S-11): how many of the line went back after the bill was paid; never above
     // the quantity, so a dish goes back once.
     returnedQty       Int                    @default(0) @map("returned_qty")
+    // T16B part 3: the recipe version and the price row the line was made and sold on.
+    recipeVersionId   String?                @map("recipe_version_id")
+    menuItemPriceId   String?                @map("menu_item_price_id")
+    // T16B part 4: the kitchen read the allergy; one dish of a ticket is up.
+    allergyReadAt     DateTime?              @map("allergy_read_at")
+    allergyReadById   String?                @map("allergy_read_by_id")
+    upAt              DateTime?              @map("up_at")
+    upById            String?                @map("up_by_id")
     createdAt         DateTime @default(now()) @map("created_at")
     updatedAt         DateTime @updatedAt @map("updated_at")
 
@@ -250,6 +258,14 @@ model KdsTicket {
     collectedAt   DateTime?    @map("collected_at")
     collectedById String?      @map("collected_by_id")
     fireId        String?      @map("fire_id")
+    // T16B part 2: the station record (`station` keeps the old code); where it was moved from.
+    stationId     String?      @map("station_id")
+    movedFromStationId String? @map("moved_from_station_id")
+    // T16B part 4: cook this first, with a reason; the time the kitchen promised.
+    firstAt       DateTime?    @map("first_at")
+    firstById     String?      @map("first_by_id")
+    firstWhy      String?      @map("first_why")
+    etaAt         DateTime?    @map("eta_at")
     metadata   Json?
     createdAt  DateTime        @default(now()) @map("created_at")
     updatedAt  DateTime        @updatedAt @map("updated_at")

@@ -4,7 +4,7 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { PrismaService } from '../common/prisma';
 import { businessDayOf } from '../modules/approval-requests/business-day';
 import { MeasureFilters, dayAdd, daysBetween, unsupported, weekdayOf } from './filters';
-import { KITCHEN_LATE_AFTER_MINUTES, minutesLate } from './late';
+import { KITCHEN_LATE_AFTER_MINUTES, allowedMinutesFor, minutesLate } from './late';
 import { GroupBy, MeasureDef, REGISTER, Term, measureOf } from './register';
 import { DIMS, Fact, ZONE_HOURS, dayStart, keptWhere, rowsSql } from './sources';
 import { DayFlagsService } from './day-flags.service';
@@ -451,6 +451,9 @@ export class MeasuresService {
     const person = f.personId ? Prisma.sql`AND x.person_id = ${f.personId}` : Prisma.empty;
     const section = f.sectionId ? Prisma.sql`AND x.section_id = ${f.sectionId}` : Prisma.empty;
     const hour = f.hour != null ? Prisma.sql`AND x.hour = ${f.hour}` : Prisma.empty;
+    // T16B part 0i (V3-108): a stock row is read by the day it stands on, stored when written;
+    // rows without one (before T21A) by the moment, as before.
+    const stockOnDays = Prisma.sql`(CASE WHEN s.business_day IS NOT NULL THEN s.business_day BETWEEN ${f.from} AND ${f.to} ELSE s.created_at >= ${from} AND s.created_at < ${to} END)`;
     const q = (sql: Prisma.Sql) =>
       db.$queryRaw<Record<string, unknown>[]>(sql).then((r) => r.map(shape));
 
@@ -570,12 +573,12 @@ export class MeasuresService {
              WHERE c.branch_id IN (${B}) AND c.status = 'CLOSED' AND c.closed_at >= ${from} AND c.closed_at < ${to}`);
         for (const t of want.filter((x) => x !== 'COUNT'))
           parts.push(Prisma.sql`
-            SELECT ${t} AS fact, s.id, '' AS business_day, COALESCE(s.store_id, '') AS section_id, NULL::int AS hour,
+            SELECT ${t} AS fact, s.id, COALESCE(s.business_day, '') AS business_day, COALESCE(s.store_id, '') AS section_id, NULL::int AS hour,
                    COALESCE(s.user_id, '') AS person_id, s.inventory_item_id AS item_id, COALESCE(s.reason, ${t}) AS method,
                    NULL AS bill_id, s.created_at AS at,
                    abs(COALESCE(s.value, s.amount * s.unit_cost, 0))::numeric(18,2) AS value
               FROM stock_movements s
-             WHERE s.branch_id IN (${B}) AND s.type::text = ${t} AND s.created_at >= ${from} AND s.created_at < ${to}`);
+             WHERE s.branch_id IN (${B}) AND s.type::text = ${t} AND ${stockOnDays}`);
         const rows = await q(
           Prisma.sql`SELECT * FROM (${Prisma.join(parts, ' UNION ALL ')}) x WHERE true ${person} ORDER BY x.at`,
         );
@@ -613,13 +616,13 @@ export class MeasuresService {
         // Report 1's waste: thrown away, made again, and lost on the way between stores.
         const rows = await q(Prisma.sql`
           SELECT * FROM (
-            SELECT s.type::text AS fact, s.id, '' AS business_day, COALESCE(s.store_id, '') AS section_id,
+            SELECT s.type::text AS fact, s.id, COALESCE(s.business_day, '') AS business_day, COALESCE(s.store_id, '') AS section_id,
                    EXTRACT(HOUR FROM s.created_at + interval '3 hours')::int AS hour,
                    COALESCE(s.user_id, '') AS person_id, s.inventory_item_id AS item_id,
                    COALESCE(s.reason, s.type::text) AS method, NULL AS bill_id, s.created_at AS at,
                    (-COALESCE(s.value, 0))::numeric(18,2) AS value
               FROM stock_movements s
-             WHERE s.branch_id IN (${B}) AND s.created_at >= ${from} AND s.created_at < ${to}
+             WHERE s.branch_id IN (${B}) AND ${stockOnDays}
                AND (s.type::text IN ('WASTE', 'REMAKE') OR (s.type::text = 'MISSING' AND s.reason = 'TRANSIT_LOSS'))) x
            WHERE true ${person} ${hour} ORDER BY x.at`);
         return summed(rows);
@@ -701,17 +704,30 @@ export class MeasuresService {
             SELECT 'LINE' AS fact, i.id, o.trading_day AS business_day, COALESCE(i.made_section_id, '') AS section_id,
                    EXTRACT(HOUR FROM i.sent_at + interval '3 hours')::int AS hour, COALESCE(i.sent_by_id, o.user_id, '') AS person_id,
                    COALESCE(i.menu_item_id, '') AS item_id, '' AS method, o.id AS bill_id, i.sent_at AS at, i.ready_at AS ready,
-                   (EXTRACT(EPOCH FROM (i.ready_at - i.sent_at)) / 60)::numeric(18,2) AS value
+                   (EXTRACT(EPOCH FROM (i.ready_at - i.sent_at)) / 60)::numeric(18,2) AS value,
+                   (SELECT m.usual_minutes FROM menu_items m WHERE m.id = i.menu_item_id) AS usual_minutes
               FROM order_items i JOIN orders o ON o.id = i.order_id
              WHERE o.branch_id IN (${B}) AND o.trading_day >= ${f.from} AND o.trading_day <= ${f.to}
                AND i.sent_at IS NOT NULL AND i.ready_at IS NOT NULL AND i.voided_at IS NULL) x
            WHERE true ${person} ${section} ${hour} ORDER BY x.at`);
-        for (const r of rows)
+        // T16B part 4: late is one function: the dish's usual minutes and the venue's extra
+        // (15 for a dish without its own, as before).
+        const extra =
+          (
+            await db.orgSettings.findUnique({
+              where: { orgId: ctx.organizationId },
+              select: { lateExtraMinutes: true },
+            })
+          )?.lateExtraMinutes ?? 5;
+        for (const r of rows) {
+          const usual = r.usual_minutes == null ? null : Number(r.usual_minutes);
+          delete r.usual_minutes;
           r.minutesLate = minutesLate(
             new Date(String(r.at)),
             new Date(String(r.ready)),
-            KITCHEN_LATE_AFTER_MINUTES,
+            allowedMinutesFor(usual, extra),
           );
+        }
         const mins = rows.map((r) => D(r.value)).sort((a, b) => a.cmp(b));
         const late = rows.filter((r) => Number(r.minutesLate) > 0).length;
         if (d.id === 'kitchen.order_to_plate') {

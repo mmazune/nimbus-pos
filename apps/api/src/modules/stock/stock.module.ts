@@ -10,16 +10,25 @@ import { CostController } from './cost.controller';
 import { ReportBookService } from './report-book.service';
 import { StoresController } from './stores.controller';
 import { StoresService } from './stores.service';
+import { BarAndStoreController } from './bar-and-store.controller';
+import { BarAndStoreService } from './bar-and-store.service';
 
 @Module({
   imports: [AuthModule, WriteGuardModule],
-  controllers: [StockController, StoresController, StockAvailabilityController, CostController],
+  controllers: [
+    StockController,
+    StoresController,
+    StockAvailabilityController,
+    CostController,
+    BarAndStoreController,
+  ],
   providers: [
     StockService,
     StoresService,
     StockAvailabilityService,
     CostService,
     ReportBookService,
+    BarAndStoreService,
   ],
   exports: [StockService, StoresService, StockAvailabilityService, CostService, ReportBookService],
 })

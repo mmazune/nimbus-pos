@@ -848,7 +848,7 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
     // L1 part 7 (L1-D11): the manager reads the books and never writes them. This was "the
     // manager can create a journal and reverse it"; the same calls are now refused, and the
     // accountant makes them.
-    it('L1: the manager may not write or reverse a journal; the accountant may', async () => {
+    it('L1: the accountant writes and reverses a journal (T16B: the manager may too, D8)', async () => {
       const branch = await prisma.branch.findUniqueOrThrow({ where: { id: branchA } });
       const cash = await prisma.account.findFirstOrThrow({
         // L1: a hand entry touches only accounts open to hands (G-4); P-90's own example pair.
@@ -866,18 +866,11 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
           { accountId: revenue.id, direction: 'CREDIT', amount: '200' },
         ],
       };
-      const byManager = await post('/api/accounting/journals', branchA, body, managerToken);
-      expect(byManager.status).toBe(403);
+      // T16B (V3-105, D8): the manager writes in the books now, so he is no longer tried as one
+      // who may not write or reverse; t16b-part1 proves him posting and turning back.
       const created = await post('/api/accounting/journals', branchA, body, accountantToken);
       expect(created.status).toBe(201);
 
-      const refusedReverse = await post(
-        `/api/accounting/journals/${created.body.id}/reverse`,
-        branchA,
-        { reason: 'Manager reversal test' },
-        managerToken,
-      );
-      expect(refusedReverse.status).toBe(403);
       const reversed = await post(
         `/api/accounting/journals/${created.body.id}/reverse`,
         branchA,

@@ -1,3 +1,4 @@
+import { allowedMinutesFor } from '../../measures/late';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { OrderStatus, PrepStation } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
@@ -18,6 +19,27 @@ const DEFAULT_SLA = { greenSeconds: 300, amberSeconds: 600, redSeconds: 900 };
 const OPEN = { notIn: [OrderStatus.CLOSED, OrderStatus.VOIDED] };
 
 export type TableState = 'FREE' | 'JOINED' | 'OPEN' | 'NOT_SENT' | 'SENT' | 'READY' | 'LATE';
+
+/**
+ * T16B part 4: a ticket is late by the one function (measures/late): its dishes' usual minutes
+ * plus the venue's extra. A ticket whose dishes have no minutes of their own keeps its station's
+ * red time, as before.
+ */
+function lateAfterMs(
+  k: { id: string; station: string },
+  lines: { id: string; menuItem?: { usualMinutes: number | null } | null }[],
+  ticketsByLine: Map<string, { id: string }>,
+  sla: (station: string) => { redSeconds: number },
+  extra: number,
+) {
+  const usual = Math.max(
+    0,
+    ...lines
+      .filter((l) => ticketsByLine.get(l.id)?.id === k.id)
+      .map((l) => l.menuItem?.usualMinutes ?? 0),
+  );
+  return usual > 0 ? allowedMinutesFor(usual, extra) * 60_000 : sla(k.station).redSeconds * 1000;
+}
 
 /**
  * Closing the loop between the kitchen and the waiter. Ready, Collected and
@@ -168,6 +190,13 @@ export class TicketsService {
     await this.orders.releaseDueFires(ctx.branchId);
     const now = Date.now();
     const sla = await this.slaMap(ctx.branchId);
+    const extra =
+      (
+        await this.prisma.orgSettings.findUnique({
+          where: { orgId: ctx.organizationId },
+          select: { lateExtraMinutes: true },
+        })
+      )?.lateExtraMinutes ?? 5;
     const tables = await this.prisma.table.findMany({
       where: { branchId: ctx.branchId, orgId: ctx.organizationId, isActive: true },
       select: {
@@ -188,7 +217,13 @@ export class TicketsService {
         userId: true,
         items: {
           where: { voidedAt: null },
-          select: { id: true, sentAt: true, heldAt: true, fireAt: true },
+          select: {
+            id: true,
+            sentAt: true,
+            heldAt: true,
+            fireAt: true,
+            menuItem: { select: { usualMinutes: true } },
+          },
         },
       },
     });
@@ -228,7 +263,8 @@ export class TicketsService {
         ];
         const late = tickets.filter(
           (k) =>
-            k.status !== 'READY' && now - k.startedAt.getTime() >= sla(k.station).redSeconds * 1000,
+            k.status !== 'READY' &&
+            now - k.startedAt.getTime() >= lateAfterMs(k, lines, ticketsByLine, sla, extra),
         ).length;
         const ready = tickets.filter((k) => k.status === 'READY' && !k.collectedAt).length;
         const notSent = lines.filter((l) => !l.sentAt && !l.heldAt).length;

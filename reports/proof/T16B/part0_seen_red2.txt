@@ -1,0 +1,2 @@
+0d version fails inside the yes: answer 400, bills written 0
+0h2 red check: the rule without the day's own opening: Sunday opened by hand at 04:00, paid 04:30, refund at 06:00: PENDING (expected COMPLETED); with it: COMPLETED

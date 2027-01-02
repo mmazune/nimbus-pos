@@ -1257,5 +1257,33 @@
    0.02,
    0
   ]
+ ],
+ "House lager": [
+  [
+   "BAR-LAGER",
+   1,
+   0
+  ]
+ ],
+ "Draught lager": [
+  [
+   "BAR-KEGLAGER",
+   0.5,
+   4
+  ]
+ ],
+ "Cola": [
+  [
+   "MIX-COLA",
+   1,
+   0
+  ]
+ ],
+ "Sparkling water": [
+  [
+   "WATER-SPARK-500",
+   1,
+   0
+  ]
  ]
 }

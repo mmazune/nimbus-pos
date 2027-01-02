@@ -17,10 +17,10 @@ export { dayLockKey };
 export async function assertDayOpen(
   tx: Tx,
   ctx: { organizationId: string; branchId: string },
-  opts: { orderId?: string; userId?: string | null } = {},
+  opts: { orderId?: string; userId?: string | null; pay?: boolean } = {},
   at?: Date,
 ): Promise<DayRef> {
-  return dayHere(tx, ctx, { orderId: opts.orderId, userId: opts.userId, at });
+  return dayHere(tx, ctx, { orderId: opts.orderId, userId: opts.userId, at, pay: opts.pay });
 }
 
 /** Taken by the day close: waits for writers in flight, holds new ones until it commits. */

@@ -10,6 +10,20 @@
 /** Minutes a dish may take from Send to ready before it is late, until T16B gives each its own. */
 export const KITCHEN_LATE_AFTER_MINUTES = 15;
 
+/**
+ * T16B part 4 (V3-44): the minutes a dish may take. A dish with its own usual minutes may take
+ * those plus the venue's extra minutes (5 by default, or its station's own); a dish without any
+ * keeps the 15 of before. The kitchen screen, the lane and the measures all ask this one function.
+ */
+export function allowedMinutesFor(
+  usualMinutes: number | null | undefined,
+  extraMinutes = 5,
+): number {
+  return usualMinutes != null && usualMinutes > 0
+    ? usualMinutes + Math.max(0, extraMinutes)
+    : KITCHEN_LATE_AFTER_MINUTES;
+}
+
 export function minutesLate(start: Date, end: Date, allowedMinutes: number): number {
   const took = Math.floor((end.getTime() - start.getTime()) / 60_000);
   return Math.max(0, took - allowedMinutes);

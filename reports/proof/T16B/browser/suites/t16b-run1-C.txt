@@ -1,0 +1,81 @@
+=== t16b run 1 part C on 8a5f7ffe 2027-01-01T14:44:23Z
+specs: e2e/t8/chains.spec.ts e2e/t8/t11-alerts-chain.spec.ts e2e/t8/t11-bends-chain.spec.ts e2e/t8/t11-mince-chain.spec.ts 
+t8-stack: database nimbus_event_t16b_c432cb1d
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t16b/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         150
+  recipes            62
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 21.4, highest 45.7
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  testPlan         1
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       150
+  recipes          62
+  storeLevels      150
+  tracked          10
+  openingCounts    25
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+  taxGroups        3
+  sections         3
+  guestCounts      21
+  billsWorkedOut   24
+  paysLaterBills   2
+  appOrders        1
+  deposits         1
+  secondPersonYes  1
+t8-stack: API pid 1707 on :5500, branch cmyd3typw0003gvcdue88p11o
+Running 8 tests using 1 worker
+[1/8] [vp-1440x900] › e2e/t8/chains.spec.ts:98:5 › Twelve buns short, through the screens
+  1) [vp-1440x900] › e2e/t8/chains.spec.ts:98:5 › Twelve buns short, through the screens ───────────
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: 64000
+    Received: 114000
+      143 |   await sk.page.getByRole("dialog").getByRole("button", { name: "Issue all" }).click();
+      144 |   await expect(sk.page.getByText("Issued to the Kitchen store.")).toBeVisible();
+    > 145 |   expect(await onHand(mainId, bun)).toBe(64 * PIECE);
+          |                                     ^
+      146 |
+      147 |   // The chef receives 24 of 36 with his own PIN: received short.
+      148 |   await chef.page.reload();
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-chains-Twelve-buns-short-through-the-screens-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-chains-Twelve-buns-short-through-the-screens-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-chains-Twelve-buns-short-through-the-screens-vp-1440x900/error-context.md
+[2/8] [vp-1440x900] › e2e/t8/chains.spec.ts:198:5 › A burger takes 150 g of mince, through the screens
+[3/8] [vp-1440x900] › e2e/t8/chains.spec.ts:301:5 › A refund the next day: the supervisor's refund asks for a manager
+[vp-1440x900] › e2e/t8/chains.spec.ts:301:5 › A refund the next day: the supervisor's refund asks for a manager
+[4/8] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:67:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered
+[vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:67:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered
+[5/8] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered
+[6/8] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:185:5 › a till over the limit: the supervisor's Approvals badge, gone once answered
+[7/8] [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:105:5 › Everything that bends, from the touch screens
+[8/8] [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:114:5 › Mince runs out, through the screens, on two terminals at once
+  1 failed
+    [vp-1440x900] › e2e/t8/chains.spec.ts:98:5 › Twelve buns short, through the screens ────────────
+  7 passed (2.1m)
+pin-scan: 17 PINs, 133 files scanned, 0 found
+exit 1

@@ -65,6 +65,17 @@ export class TakeOutDto extends AmountDto {
   @IsString()
   @Matches(/^\d{4,12}$/)
   supervisorPin?: string;
+
+  /** T16B part 5: it leaves this station's own store (the main store when none is named). */
+  @IsOptional()
+  @IsString()
+  stationId?: string;
+
+  /** T16B part 5: pieces beside the amount (1 fish and 1,350 g). */
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  pieces?: number;
 }
 
 export class ItemKindDto {

@@ -42,6 +42,8 @@ export class GiveDto {
   @IsString() @IsNotEmpty() @MaxLength(500) why!: string;
   @IsOptional() @IsBoolean() mayPassOn?: boolean;
   @IsOptional() @IsBoolean() ownerAlone?: boolean;
+  /** T16B part 1 (V3-104): the owner has read what a right over a wall opens. */
+  @IsOptional() @IsBoolean() sure?: boolean;
 }
 export class WhyDto {
   @IsOptional() @IsString() @MaxLength(500) why?: string;
@@ -64,6 +66,8 @@ export class ChangeRoleDto {
   @IsOptional() @IsArray() @ArrayMaxSize(400) @IsString({ each: true }) add?: string[];
   @IsOptional() @IsArray() @ArrayMaxSize(400) @IsString({ each: true }) remove?: string[];
   @IsOptional() @IsString() @MaxLength(500) why?: string;
+  /** T16B part 1 (V3-104): the owner has read what ticking a box over a wall opens. */
+  @IsOptional() @IsBoolean() sure?: boolean;
 }
 export class AssignDto {
   @IsString() roleId!: string;
@@ -204,6 +208,13 @@ export class RightsController {
     @Req() req: Request,
   ) {
     return this.standIns.end(ctxOf(req), me.id, id, dto.why);
+  }
+
+  /** T16B part 1 (V3-104): every right, its kind, and who has it by role, person and stand-in. */
+  @Get('page')
+  @Permissions('pos:perm:rights:read')
+  page(@Req() req: Request) {
+    return this.roles.page(ctxOf(req));
   }
 
   /** Part 1: the roles the business owns. */

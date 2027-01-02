@@ -268,13 +268,13 @@ describe("L1 place 4: the pay mask in books-read.service.ts (one person's pay)",
 });
 
 describe('L1 place 5: rights.ts against R14 (the manager reads the books and never writes them)', () => {
-  it('5a. the manager writes no entry, posts no draft, and turns none back', async () => {
+  it('5a. (T16B, V3-105, D8) the manager writes an entry, posts a draft and turns one back', async () => {
     const r = await w.http().post('/api/accounting/journals').set(v.as(manager.token)).send({ journalDate: `${Y2}-03-01`, lines: lines('100') });
-    expect(r.status).toBe(403);
+    expect(r.status).toBe(201);
     const d = await w.prisma.$transaction((tx) => postJournal(tx as any, hand(`${Y2}-03-02`, 'A draft the manager tries', '100', { status: 'DRAFT' })));
-    expect((await w.http().post(`/api/accounting/journals/${d.entry.id}/post`).set(v.as(manager.token)).send({})).status).toBe(403);
+    expect((await w.http().post(`/api/accounting/journals/${d.entry.id}/post`).set(v.as(manager.token)).send({})).status).toBeLessThan(300);
     const p = await w.prisma.$transaction((tx) => postJournal(tx as any, hand(`${Y2}-03-03`, 'A posted one', '100')));
-    expect((await w.http().post(`/api/accounting/journals/${p.entry.id}/reverse`).set(v.as(manager.token)).send({})).status).toBe(403);
+    expect((await w.http().post(`/api/accounting/journals/${p.entry.id}/reverse`).set(v.as(manager.token)).send({ reason: 'T16B: the manager turns it back' })).status).toBeLessThan(300);
   });
 
   it("5b. the manager gives no owner's yes and no owner's no", async () => {

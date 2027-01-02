@@ -34,6 +34,26 @@ const { PrismaClient, Prisma } = require('@prisma/client') as typeof import('@pr
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { tellTheTruth } = require('./truth') as typeof import('./truth');
 import * as crypto from 'node:crypto';
+import { demoMoment, laterBy } from './moments';
+
+/** The oldest moment of the demo evening, in minutes back (a shift opened 330 minutes ago). */
+const DEMO_SPAN_MINUTES = 330;
+/** T16B part 5 (T16B-D27): the venue's ten best sellers by its own evening (data/service.json),
+ * tracked. House lager (7 sold), Draught lager and Sparkling water (4 each) and Marinated olives
+ * (3) lead; the other six are taken from the dishes sold twice that have a recipe, leaving out
+ * the Beef burger, whose mince and buns the older browser suites count. */
+const TEN_BEST_SELLERS = [
+  'House lager',
+  'Draught lager',
+  'Sparkling water',
+  'Marinated olives',
+  'Cola',
+  'Chocolate lava cake',
+  'Mojito',
+  'Goat curry with chapati',
+  'Cappuccino',
+  'Crème caramel',
+];
 import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient({ datasources: { db: { url } } });
@@ -129,7 +149,10 @@ async function main() {
   }
 
   const now = Date.now();
-  const ago = (min: number) => new Date(now - min * 60_000);
+  // T16B part 0j (T21A-D32): never before today's cut-off (the house's 05:00; the loader sets no
+  // other hour), the evening pressed into the time since it when loaded just after it.
+  const ago = (min: number) => demoMoment(now, min, 5, DEMO_SPAN_MINUTES);
+  const later = (at: Date, min: number) => laterBy(at, min, now);
   const items = flatItems(data.menu);
   const counts: Record<string, number> = {};
   const bump = (k: string, n = 1) => (counts[k] = (counts[k] ?? 0) + n);
@@ -400,6 +423,74 @@ async function main() {
       });
       bump('storeLevels', stockIds.size);
 
+      // ── T16B part 5: the venue tracks its ten best sellers. Each sells by its recipe, and each
+      // ingredient of theirs is counted in its kind with its supplier's price as its first cost,
+      // so the owner's cost page shows a true cost for them (T16B-D27). What they are made from gets a first
+      // count below; the rest of the menu stays untracked, as before.
+      const KIND: Record<string, ['WEIGHT' | 'VOLUME' | 'COUNT', number]> = {
+        kg: ['WEIGHT', 1000],
+        l: ['VOLUME', 1000],
+        ml: ['VOLUME', 1],
+        pc: ['COUNT', 1000],
+      };
+      const priced = new Set<string>();
+      for (const itemName of TEN_BEST_SELLERS) {
+        const id = itemIds.get(itemName);
+        const lines = recipes[itemName];
+        if (!id || !lines) throw new Error(`best seller ${itemName}: no item or no recipe`);
+        await tx.menuItem.update({ where: { id }, data: { soldAs: 'RECIPE' } });
+        for (const [sku] of lines) {
+          if (priced.has(sku)) continue;
+          priced.add(sku);
+          const s = stock.find((x) => x.sku === sku)!;
+          const [kind, perBase] = KIND[s.unit];
+          await tx.inventoryItem.update({
+            where: { id: stockIds.get(sku)!.id },
+            data: { stockKind: kind, costPerBase: D(s.unitCost).div(perBase).toDecimalPlaces(6) },
+          });
+        }
+        bump('tracked');
+      }
+      // The first count of what the ten are made from: enough on the Main store's shelf for 50
+      // servings of the dish that uses most of it, each written as an OPENING move at its cost,
+      // so the shelf equals its moves and no tracked dish reads low before its first sale
+      // (T16B-D27). The other stock items stay at 0, as before.
+      const mostPerServing = new Map<string, ReturnType<typeof D>>();
+      for (const itemName of TEN_BEST_SELLERS) {
+        for (const [sku, qty, waste] of recipes[itemName]) {
+          const s = stock.find((x) => x.sku === sku)!;
+          const base = D(qty)
+            .mul(D(1).add(D(waste).div(100)))
+            .mul(KIND[s.unit][1]);
+          const had = mostPerServing.get(sku);
+          if (!had || base.gt(had)) mostPerServing.set(sku, base);
+        }
+      }
+      for (const [sku, perServing] of mostPerServing) {
+        const s = stock.find((x) => x.sku === sku)!;
+        const inventoryItemId = stockIds.get(sku)!.id;
+        const amount = perServing.mul(50).ceil().toNumber();
+        const unitCost = D(s.unitCost).div(KIND[s.unit][1]).toDecimalPlaces(6);
+        await tx.stockMovement.create({
+          data: {
+            ...scope,
+            storeId: mainStore.id,
+            inventoryItemId,
+            amount,
+            type: 'OPENING',
+            reason: 'FIRST_COUNT',
+            note: 'The first count of what the ten best sellers are made from',
+            unitCost,
+            value: unitCost.mul(amount).toDecimalPlaces(2),
+          },
+        });
+        await tx.storeLevel.update({
+          where: { storeId_inventoryItemId: { storeId: mainStore.id, inventoryItemId } },
+          data: { onHand: amount },
+        });
+        bump('openingCounts');
+      }
+
       const costOf = (itemName: string) => {
         const lines = recipes[itemName];
         if (!lines) return null;
@@ -500,7 +591,7 @@ async function main() {
           },
         });
         if (plan.booking) orderByBooking.set(plan.booking, order.id);
-        const sentAt = status === 'NEW' ? null : new Date(createdAt.getTime() + 4 * 60_000);
+        const sentAt = status === 'NEW' ? null : later(createdAt, 4);
         let subtotal = D(0);
         const sentLineIds: { id: string; station: string }[] = [];
         const writeLines = async (lines: LineRow[], sent: Date | null, offsetMin: number) => {
@@ -547,7 +638,7 @@ async function main() {
                     ? lineSubtotal.sub(cu.mul(qty)).div(lineSubtotal).mul(100).toDecimalPlaces(2)
                     : null,
                 sentAt: sent,
-                createdAt: new Date(createdAt.getTime() + offsetMin * 60_000),
+                createdAt: later(createdAt, offsetMin),
               },
             });
             subtotal = subtotal.add(lineSubtotal);
@@ -573,7 +664,7 @@ async function main() {
               station,
               status: ticketStatus as never,
               startedAt: sentAt!,
-              readyAt: ticketStatus === 'READY' ? new Date(sentAt!.getTime() + 14 * 60_000) : null,
+              readyAt: ticketStatus === 'READY' ? later(sentAt!, 14) : null,
               createdAt: sentAt!,
               items: { create: ids.map((orderItemId) => ({ orderItemId })) },
             },
@@ -776,6 +867,7 @@ async function main() {
         userByKey,
         tillCode: till.code,
         ago,
+        later,
         bump,
       });
     },

@@ -17,10 +17,12 @@ import {
   IsArray,
   IsBoolean,
   IsIn,
+  IsInt,
   IsOptional,
   IsString,
   Matches,
   MaxLength,
+  Min,
   ValidateNested,
 } from 'class-validator';
 import { PrepStation, StockCountKind, StoreKind } from '@prisma/client';
@@ -163,6 +165,17 @@ class DeliveryLineDto extends RequestLineDto {
   @IsString()
   @Matches(MONEY)
   unitCost!: string;
+
+  /** T16B part 5: the date on the box. */
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  useBy?: string;
+
+  /** T16B part 5: pieces beside the amount (1 fish and 1,350 g). */
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  pieces?: number;
 }
 
 export class DeliveryDto {
@@ -184,6 +197,16 @@ export class DeliveryDto {
   @ValidateNested({ each: true })
   @Type(() => DeliveryLineDto)
   lines!: DeliveryLineDto[];
+
+  /** T16B part 5: the half-counted delivery this takes in. */
+  @IsOptional()
+  @IsString()
+  draftId?: string;
+
+  /** T16B part 5: goods nobody ordered: the second name's PIN. */
+  @IsOptional()
+  @Matches(/^\d{4,12}$/)
+  secondPin?: string;
 }
 
 export class OpenCountDto {

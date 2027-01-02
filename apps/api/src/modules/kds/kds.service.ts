@@ -10,6 +10,7 @@ import { stationsFor } from '../menu/menu-availability.service';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { ListKdsQueueQueryDto, UpdateKdsSlaDto } from './dto';
+import { StationsService } from '../stations/stations.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 // ── Types ──
@@ -89,25 +90,59 @@ export class KdsService {
   ): Promise<{ id: string; station: string }[]> {
     const lines = await tx.orderItem.findMany({
       where: { id: { in: orderItemIds }, orderId, voidedAt: null },
-      include: { menuItem: { select: { station: true } } },
+      include: { menuItem: { select: { station: true, stationId: true } } },
     });
 
-    // Group by station, exclude NONE
-    const stationGroups: Record<string, string[]> = {};
+    // T16B part 2 (V3-51): each dish goes to its station record (the old code's record when it
+    // names none), or, while that one is closed tonight, to where it sends, with its name kept.
+    // `station` stays the old code so every older reader sees the same ticket. NONE: no ticket.
+    if (lines.some((l) => l.menuItem.station !== 'NONE' || l.menuItem.stationId))
+      await StationsService.ensureOldIn(tx, ctx);
+    const stationGroups = new Map<
+      string,
+      {
+        station: string;
+        stationId: string | null;
+        movedFrom: { id: string; name: string } | null;
+        ids: string[];
+      }
+    >();
     for (const line of lines) {
-      const station = line.menuItem.station;
-      if (station === 'NONE') continue;
-      (stationGroups[station] ??= []).push(line.id);
+      const t = await StationsService.target(tx, ctx, line.menuItem);
+      if (!t && line.menuItem.station === 'NONE') continue;
+      const station = t?.station.prepStation ?? line.menuItem.station;
+      const key = t?.station.id ?? station;
+      if (!stationGroups.has(key))
+        stationGroups.set(key, {
+          station,
+          stationId: t?.station.id ?? null,
+          movedFrom: t?.movedFrom ? { id: t.movedFrom.id, name: t.movedFrom.name } : null,
+          ids: [],
+        });
+      stationGroups.get(key)!.ids.push(line.id);
     }
 
     const tickets: { id: string; station: string }[] = [];
-    for (const [station, ids] of Object.entries(stationGroups)) {
+    for (const { station, stationId, movedFrom, ids } of stationGroups.values()) {
       const ticket = await tx.kdsTicket.create({
         data: {
           orgId: ctx.organizationId,
           branchId: ctx.branchId,
           orderId,
           station,
+          stationId,
+          movedFromStationId: movedFrom?.id ?? null,
+          ...(movedFrom
+            ? {
+                metadata: {
+                  movedFrom: {
+                    stationId: movedFrom.id,
+                    name: movedFrom.name,
+                    words: `from the ${movedFrom.name.toLowerCase()}`,
+                  },
+                },
+              }
+            : {}),
           status: 'QUEUED',
           fireId: opts.fireId ?? null,
           items: { create: ids.map((orderItemId) => ({ orderItemId })) },

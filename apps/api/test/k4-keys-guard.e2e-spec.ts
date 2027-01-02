@@ -147,7 +147,9 @@ describe('every right guards something (part 5)', () => {
   // T21A adds thirteen (reports/T21A_CONNECTIONS.md): eleven on routes, pos:day:force-close and
   // pos:period:offline:accept-late checked in code (CODE_CHECKS).
   const T21A_ADDED = 13;
-  const ADDED = L1_ADDED + T17_ADDED + T19_ADDED + T21A_ADDED;
+  // T16B adds fourteen (stations, dish life, prices, crates, bottles, moves, the gate).
+  const T16B_ADDED = 14;
+  const ADDED = L1_ADDED + T17_ADDED + T19_ADDED + T21A_ADDED + T16B_ADDED;
   it(`rights.ts holds ${329 + ADDED} keys: ${321 + ADDED} with a row, 8 without, 31 of them retired`, () => {
     expect({
       keys: RIGHTS.length,

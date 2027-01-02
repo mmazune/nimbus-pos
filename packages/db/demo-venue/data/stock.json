@@ -1339,5 +1339,14 @@
   "unitCost": 800,
   "reorderLevel": 120,
   "reorderQty": 360
+ },
+ {
+  "sku": "WATER-SPARK-500",
+  "name": "Sparkling water, bottle 500 ml",
+  "unit": "pc",
+  "category": "Mixers",
+  "unitCost": 1300,
+  "reorderLevel": 72,
+  "reorderQty": 240
  }
 ]

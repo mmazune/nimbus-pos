@@ -50,6 +50,7 @@ const OUTSIDE = [
   { path: 'apps/api/src/modules/budget/budget.service.ts', why: 'budgets: planned amounts, not facts of the evening' },
   { path: 'apps/api/src/modules/budget/forecast.service.ts', why: 'a forecast from budgets and past months: not a figure of the evening' },
   { path: 'apps/api/src/modules/stock/stores.service.ts', why: 'stock quantities on hand and usage: counts of stock, the stock run owns them' },
+  { path: 'apps/api/src/modules/stock/bar-and-store.service.ts', why: 'T16B: the book of crates: crates and deposits held by brewery, counted from its own moves (a count and a deposit, not a figure of the evening)' },
   { path: 'apps/api/src/modules/stock/stock.service.ts', why: 'what a sale already put back into stock (a write rule)' },
   { path: 'apps/api/src/modules/inventory/inventory.service.ts', why: 'stock quantities remaining: counts, not money' },
   { path: 'apps/api/src/modules/alerts/source-signal.service.ts', why: 'stock remaining for a low-stock alert: a count, not money' },

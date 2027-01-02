@@ -1,0 +1,83 @@
+=== probe2 run 1 part D on 1ac73788 2027-01-01T23:39:04Z
+specs: e2e/t10 journeys + proof
+t10-stack: database nimbus_event_t16b_e6b39edc
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t16b/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         150
+  recipes            61
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 21.4, highest 45.7
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  testPlan         1
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       150
+  recipes          61
+  storeLevels      150
+  tracked          10
+  openingCounts    24
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+  taxGroups        3
+  sections         3
+  guestCounts      21
+  billsWorkedOut   24
+  paysLaterBills   2
+  appOrders        1
+  deposits         1
+  secondPersonYes  1
+t10-stack: API pid 68847 on :5500, branch cmydmxfvg0003uugqqxjrnqvo
+Running 9 tests using 1 worker
+[1/9] [t10] › e2e/t10/journeys.spec.ts:68:5 › each role lands on its own Today, with its drawn bar
+[2/9] [t10] › e2e/t10/journeys.spec.ts:91:5 › journey 1: add a menu item with a recipe and see its cost
+[3/9] [t10] › e2e/t10/journeys.spec.ts:141:5 › journey 2: add eight tables to Main hall
+[4/9] [t10] › e2e/t10/journeys.spec.ts:170:5 › journey 3: onboard a waiter and hand her the setup code
+[5/9] [t10] › e2e/t10/journeys.spec.ts:215:5 › journey 4: a void, approved by the manager from the phone
+[6/9] [t10] › e2e/t10/journeys.spec.ts:242:5 › journey 4b: answer a request for approval from the phone (a till difference)
+[7/9] [t10] › e2e/t10/journeys.spec.ts:272:5 › journey 5: receive a delivery and see the average cost change
+[8/9] [t10] › e2e/t10/journeys.spec.ts:309:5 › journey 6: close a count with a note
+[9/9] [t10] › e2e/t10/journeys.spec.ts:345:5 › owner screens across branches
+  9 passed (2.5m)
+Running 4 tests using 1 worker
+[1/4] [t10] › e2e/t10/screens.proof.ts:68:5 › Done-when 4: no developer words on any back-office page, three roles, both sizes
+[2/4] [t10] › e2e/t10/screens.proof.ts:91:5 › every kept page is reachable from a bar or More
+[3/4] [t10] › e2e/t10/screens.proof.ts:123:5 › writes from the screens reach the server
+  1) [t10] › e2e/t10/screens.proof.ts:123:5 › writes from the screens reach the server ─────────────
+    TimeoutError: locator.click: Timeout 20000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Back on the menu' })
+      183 |   const after = await venue.ok("manager1", "GET", "menu/availability/unavailable");
+      184 |   expect(after.items.some((i: { menuItemId: string }) => i.menuItemId === dish.id)).toBe(true);
+    > 185 |   await lap.getByRole("button", { name: "Back on the menu" }).click();
+          |                                                               ^
+      186 |   await expect(lap.getByText(/is back on the menu/)).toBeVisible();
+      187 |
+      188 |   // Seats and put away, on the floor set-up.
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/t10/.out/screens.proof.ts-writes-from-the-screens-reach-the-server-t10/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/t10/.out/screens.proof.ts-writes-from-the-screens-reach-the-server-t10/error-context.md
+[4/4] [t10] › e2e/t10/screens.proof.ts:223:5 › proof: an item sold by measure, the business day, the owner and accountant on a phone
+  1 failed
+    [t10] › e2e/t10/screens.proof.ts:123:5 › writes from the screens reach the server ──────────────
+  1 did not run
+  2 passed (5.4m)
+exit 1

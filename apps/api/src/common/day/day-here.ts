@@ -2,7 +2,6 @@ import { ConflictException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { clock } from '../clock';
 import { businessDayOf } from '../../modules/approval-requests/business-day';
-import { ACTIVE_WINDOW_MS } from '../auth/on-shift';
 
 type Tx = Prisma.TransactionClient;
 type Ctx = { organizationId: string; branchId: string };
@@ -58,10 +57,23 @@ const ref = (r: { id: string; day: string; number: number | null; status: string
   status: r.status as DayStatus,
 });
 
+/** T16B part 0a (V3-108): hours after the cut-off that a night still holds whoever was on it. */
+export async function nightHoldsHoursHere(db: Pick<Tx, 'orgSettings'>, orgId: string) {
+  const s = await db.orgSettings.findUnique({
+    where: { orgId },
+    select: { nightHoldsHours: true },
+  });
+  return s?.nightHoldsHours ?? 4;
+}
+
 /**
  * Was this person on that night: a till, a shift or a clock-in of this branch still open that
- * began before the day's cut-off moment, or a sign-in made before that moment and used in the
- * last 10 minutes (RS46's "active here"). Somebody who came in after the cut-off was not.
+ * began before the day's cut-off moment. Somebody who came in after the cut-off was not.
+ *
+ * T16B part 0a (V3-108): the night lets go. Nobody stays on it later than `nightHoldsHours` (4)
+ * after its cut-off, whatever shift, clock-in or drawer was left open: from then every act stands
+ * on the new day, and what was left open is on the old day's list with its name. A sign-in alone
+ * never holds anybody on a night (T21A counted one used in the last 10 minutes).
  */
 export async function onThatNight(
   db: Tx,
@@ -69,8 +81,10 @@ export async function onThatNight(
   userId: string,
   cutOff: Date,
   now: Date,
+  holdsHours = 4,
 ): Promise<boolean> {
-  const [till, shift, clockIn, session] = await Promise.all([
+  if (now.getTime() >= cutOff.getTime() + holdsHours * 3_600_000) return false;
+  const [till, shift, clockIn] = await Promise.all([
     db.tillSession.findFirst({
       where: {
         branchId: ctx.branchId,
@@ -98,19 +112,8 @@ export async function onThatNight(
       },
       select: { id: true },
     }),
-    db.session.findFirst({
-      where: {
-        userId,
-        revokedAt: null,
-        expiresAt: { gt: now },
-        createdAt: { lt: cutOff },
-        lastActivityAt: { gte: new Date(now.getTime() - ACTIVE_WINDOW_MS) },
-        OR: [{ branchId: ctx.branchId }, { branchId: null }],
-      },
-      select: { id: true },
-    }),
   ]);
-  return !!(till || shift || clockIn || session);
+  return !!(till || shift || clockIn);
 }
 
 /**
@@ -160,6 +163,19 @@ export class DayClosed extends ConflictException {
   }
 }
 
+/** T16B part 0c (V3-109): an act other than a payment on a bill a close left behind. */
+export class LeftByTheClose extends ConflictException {
+  constructor(day: string, closedAt: Date | null) {
+    super({
+      code: 'CARRY_FIRST',
+      message: `This bill was left open when ${day} closed. It can be paid now; to add to it or change it, a supervisor or a manager carries it over first.`,
+      day,
+      closedAt,
+      whoCarries: ['SUPERVISOR', 'MANAGER'],
+    });
+  }
+}
+
 /**
  * T21A part 2 (T21A-D2): the one answer to "which day is it here, now, for this act". Every write
  * that is dated by a business day asks it inside its own transaction; it takes the branch's day
@@ -186,6 +202,8 @@ export async function dayHere(
     at?: Date;
     open?: boolean;
     early?: boolean;
+    /** T16B part 0c: the act is a payment, which carries a bill left by a close by itself. */
+    pay?: boolean;
   } = {},
 ): Promise<DayRef> {
   const at = opts.at ?? clock.now();
@@ -220,8 +238,24 @@ export async function dayHere(
       if (!d || (NOT_CLOSED as string[]).includes(d.status)) {
         return d ? ref(d) : openDay(tx, ctx, billDay, 'FIRST_ACT', opts.userId ?? null, at);
       }
-      const carried = (o.metadata as { carriedOver?: { fromDay?: string } } | null)?.carriedOver;
-      if (!carried) throw new DayClosed(billDay, d.closedAt);
+      let carried = (o.metadata as { carriedOver?: { fromDay?: string } } | null)?.carriedOver;
+      if (!carried) {
+        // T16B part 0c (V3-109): a bill a close left behind is paid at once. Paying it carries it
+        // to today by itself, for anybody who may take money; any other act still needs
+        // somebody to carry it over, and the answer says who.
+        if (!opts.pay) throw new LeftByTheClose(billDay, d.closedAt);
+        carried = { fromDay: billDay };
+        (o as { metadata: Prisma.JsonValue }).metadata = {
+          ...((o.metadata as Prisma.JsonObject | null) ?? {}),
+          carriedOver: {
+            fromDay: billDay,
+            byUserId: opts.userId ?? null,
+            at: at.toISOString(),
+            reason: 'Paid after the close: carried to today by the payment (V3-109)',
+            how: 'BY_PAYMENT',
+          },
+        };
+      }
       // Carried to tomorrow: the bill goes to the day that is open now, whole (tomorrow opens
       // early for it when the clock is still inside the closed day).
       const now = await dayHere(tx, ctx, { userId: opts.userId, at, open, early: true });
@@ -248,10 +282,12 @@ export async function dayHere(
     .filter((d) => (NOT_CLOSED as string[]).includes(d.status))
     .sort((a, b) => a.day.localeCompare(b.day));
   // An older night still open (its last drawer not counted): whoever was on it stays in it.
+  const holds =
+    opened.length && opts.userId ? await nightHoldsHoursHere(tx, ctx.organizationId) : 4;
   for (const d of opened) {
     if (d.day >= today) return ref(d);
     const cutOff = dayStartsAt(dayAfter(d.day), E);
-    if (opts.userId && (await onThatNight(tx, ctx, opts.userId, cutOff, at))) return ref(d);
+    if (opts.userId && (await onThatNight(tx, ctx, opts.userId, cutOff, at, holds))) return ref(d);
   }
   const newest = opened[opened.length - 1];
   const last = days[0];

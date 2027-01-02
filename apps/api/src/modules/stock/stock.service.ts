@@ -33,6 +33,8 @@ import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { PinRefusal, underPinTries } from '../../common/pin/pin-on-device';
 import { DISPLAY_UNIT, toBase } from './units';
 import { ANSWER_KEY, ANSWER_MANAGER_KEY } from '../approval-requests/approval-requests.service';
+import { dayHere, NOT_CLOSED } from '../../common/day/day-here';
+import { StationsService } from '../stations/stations.service';
 
 type Db = Prisma.TransactionClient | PrismaService;
 type Ctx = { organizationId: string; branchId: string };
@@ -44,6 +46,9 @@ export const TAKE_OUT_REASONS = {
   STAFF_MEAL: 'STAFF_MEAL',
   MISSING: 'MISSING',
   RETURNED_TO_SUPPLIER: 'RETURN_TO_SUPPLIER',
+  // T16B part 5: food put out for a buffet, and what the owner's guests had; neither is waste.
+  BUFFET: 'ON_THE_HOUSE',
+  OWNERS_GUESTS: 'ON_THE_HOUSE',
 } as const satisfies Record<string, StockMovementType>;
 export type TakeOutReason = keyof typeof TAKE_OUT_REASONS;
 
@@ -62,6 +67,10 @@ export interface MovementInput {
   dedupeKey?: string | null;
   /** Unit cost to record instead of the item's current average (deliveries, issues). */
   unitCost?: Decimal | null;
+  /** T16B part 0i: the day the row stands on (a sale: its bill's day). Left out: the mover's day here. */
+  businessDay?: string | null;
+  /** T16B part 5: whole pieces beside the weight (1 fish and 1,350 g). */
+  pieces?: number | null;
 }
 
 /**
@@ -107,7 +116,22 @@ export class StockService {
   }
 
   /** The store a station's sends take from: its link, else the branch's main store. */
-  async storeForStation(db: Db, ctx: Ctx, station: PrepStation | null) {
+  async storeForStation(
+    db: Db,
+    ctx: Ctx,
+    station: PrepStation | null,
+    dish?: { station: string; stationId: string | null },
+  ) {
+    // T16B part 2 (V3-51): the station record's own store first (two bars, two stores), as the
+    // send goes tonight (a closed bar's drinks leave the bar that pours them).
+    if (dish) {
+      const t = await StationsService.target(db, ctx, dish);
+      if (t?.station.storeId) {
+        const store = await db.store.findUnique({ where: { id: t.station.storeId } });
+        if (store?.isActive) return store;
+      }
+      if (t) station = t.station.prepStation;
+    }
     if (station) {
       const link = await db.stationStore.findUnique({
         where: { branchId_station: { branchId: ctx.branchId, station } },
@@ -137,13 +161,19 @@ export class StockService {
     const unitCost = new Decimal(m.unitCost ?? item.costPerBase);
     const value = unitCost.mul(m.amount).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
     const id = createId();
+    // T16B part 0i: the row stands on its own day. A sale carries its bill's day; anything else
+    // the day here for whoever moves it (somebody still on Saturday's night writes on Saturday).
+    // Left empty, the database stamps the newest open day (T21A's trigger), as before.
+    const day =
+      m.businessDay !== undefined ? m.businessDay : await this.moverDay(tx, ctx, m.userId);
     const rows = await tx.$queryRaw<{ id: string }[]>`
       INSERT INTO "stock_movements" ("id","org_id","branch_id","store_id","inventory_item_id","amount","type",
-        "reason","note","ref_type","ref_id","order_item_id","user_id","approved_by_id","unit_cost","value","dedupe_key","created_at")
+        "reason","note","ref_type","ref_id","order_item_id","user_id","approved_by_id","unit_cost","value","dedupe_key",
+        "business_day","pieces","created_at")
       VALUES (${id}, ${ctx.organizationId}, ${ctx.branchId}, ${m.storeId}, ${m.inventoryItemId}, ${m.amount},
         ${m.type}::"StockMovementType", ${m.reason ?? null}, ${m.note ?? null}, ${m.refType ?? null}, ${m.refId ?? null},
         ${m.orderItemId ?? null}, ${m.userId ?? null}, ${m.approvedById ?? null}, ${unitCost.toFixed(6)}::numeric,
-        ${value.toFixed(2)}::numeric, ${m.dedupeKey ?? null},
+        ${value.toFixed(2)}::numeric, ${m.dedupeKey ?? null}, ${day ?? null}, ${m.pieces ?? null},
         -- T13: UTC like every Prisma-written time (the column has no zone; a database whose
         -- zone is not UTC stored local time here, 3 hours off in Kampala).
         (now() AT TIME ZONE 'UTC'))
@@ -157,6 +187,13 @@ export class StockService {
       DO UPDATE SET "on_hand" = "store_levels"."on_hand" + EXCLUDED."on_hand", "updated_at" = (now() AT TIME ZONE 'UTC')`;
     if (this.availability) await this.availability.afterMove(tx, ctx, m.storeId, m.inventoryItemId);
     return tx.stockMovement.findUniqueOrThrow({ where: { id } });
+  }
+
+  /** The open day here for whoever moves stock; null (the database's stamp) if it is closed. */
+  private async moverDay(tx: Prisma.TransactionClient, ctx: Ctx, userId?: string | null) {
+    if (!userId) return null;
+    const d = await dayHere(tx, ctx, { userId, open: false });
+    return (NOT_CLOSED as string[]).includes(d.status) ? d.day : null;
   }
 
   // ── Stock leaves on send (R12) ──
@@ -191,10 +228,13 @@ export class StockService {
     for (const lineId of orderItemIds) {
       const line = await tx.orderItem.findUnique({
         where: { id: lineId },
-        include: { menuItem: { select: { station: true } }, order: { select: { userId: true } } },
+        include: {
+          menuItem: { select: { station: true, stationId: true } },
+          order: { select: { userId: true, tradingDay: true } },
+        },
       });
       if (!line || !line.sentAt || line.voidedAt) continue;
-      const store = await this.storeForStation(tx, ctx, line.menuItem.station);
+      const store = await this.storeForStation(tx, ctx, line.menuItem.station, line.menuItem);
       for (const ing of await ingredientsForLine(tx, ctx.branchId, line)) {
         const row = await this.move(tx, ctx, {
           storeId: store.id,
@@ -205,6 +245,8 @@ export class StockService {
           refType: 'OrderItem',
           refId: line.id,
           userId: line.order.userId,
+          // T16B part 0i: a bill's stock leaves on the bill's day, even sent after the next opened.
+          businessDay: line.order.tradingDay ?? null,
           dedupeKey: `SALE:${line.id}:${ing.inventoryItemId}`,
         });
         if (row) n++;
@@ -305,7 +347,7 @@ export class StockService {
   async remake(ctx: Ctx, userId: string, orderId: string, lineId: string, note?: string) {
     const line = await this.prisma.orderItem.findFirst({
       where: { id: lineId, orderId, order: { branchId: ctx.branchId, orgId: ctx.organizationId } },
-      include: { menuItem: { select: { station: true, name: true } } },
+      include: { menuItem: { select: { station: true, stationId: true, name: true } } },
     });
     if (!line) throw new NotFoundException('Order line not found');
     if (!line.sentAt)
@@ -314,7 +356,7 @@ export class StockService {
       throw new ConflictException({ code: 'VOIDED', message: 'A voided line is not remade' });
     const remakeId = createId();
     const rows = await this.prisma.$transaction(async (tx) => {
-      const store = await this.storeForStation(tx, ctx, line.menuItem.station);
+      const store = await this.storeForStation(tx, ctx, line.menuItem.station, line.menuItem);
       const out = [];
       for (const ing of await ingredientsForLine(tx, ctx.branchId, line)) {
         out.push(
@@ -351,7 +393,8 @@ export class StockService {
 
   // ── Take out of stock, and we found more (R21) ──
 
-  private async approverFromPin(ctx: Ctx, pin: string, callerId: string) {
+  /** T16B part 5: also the second name on stock acts (unordered goods, a crate lost). */
+  async approverFromPin(ctx: Ctx, pin: string, callerId: string) {
     // One check at a time per device; every refusal counts as a try.
     return underPinTries(this.prisma, callerId, ctx.branchId, 'take-out', async (tx) => {
       const approver = await tx.user.findUnique({
@@ -415,6 +458,8 @@ export class StockService {
       note?: string;
       forWhom?: string;
       supervisorPin?: string;
+      stationId?: string;
+      pieces?: number;
     },
   ) {
     const type = TAKE_OUT_REASONS[dto.reason];
@@ -441,7 +486,8 @@ export class StockService {
     let approvedById: string | null = null;
     const callerAnswers =
       caller.permissions.includes(ANSWER_KEY) || caller.permissions.includes(ANSWER_MANAGER_KEY);
-    if (value.gt(limit) && !callerAnswers) {
+    // T16B part 5: more than the limit thrown away always takes two names, a manager's too.
+    if (value.gt(limit) && (!callerAnswers || type === 'WASTE')) {
       if (!dto.supervisorPin) {
         throw new ForbiddenException({
           code: 'NEEDS_SUPERVISOR_PIN',
@@ -453,7 +499,9 @@ export class StockService {
       approvedById = await this.approverFromPin(ctx, dto.supervisorPin, caller.id);
     }
     const row = await this.prisma.$transaction(async (tx) => {
-      const store = await this.mainStore(tx, ctx);
+      const store = dto.stationId
+        ? await this.storeForStation(tx, ctx, null, { station: 'NONE', stationId: dto.stationId })
+        : await this.mainStore(tx, ctx);
       // Stock that went missing tells the manager and opens a count task.
       if (dto.reason === 'MISSING') {
         await this.alerts?.raise(tx, ctx, {
@@ -476,6 +524,7 @@ export class StockService {
         refType: 'TakeOut',
         userId: caller.id,
         approvedById,
+        pieces: dto.pieces ?? undefined,
       });
     });
     await this.audit.log({

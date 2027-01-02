@@ -1,0 +1,9 @@
+the four of before: KITCHEN, BAR, COLD_KITCHEN, DESSERT
+manager makes "Rooftop bar": 201 code ROOFTOP_BAR; waiter 403, supervisor 403
+a drink of the bar leaves "Main bar store mycy4dvx"; a drink of the rooftop leaves "Rooftop store mycy4dvx"
+supervisor closes the rooftop to the bar: 201, moved 1
+told: Rooftop bar is closed tonight: its tickets go to Bar
+a drink sent after the close goes to the bar, "from the rooftop bar"
+the close of 2027-01-01 opens 1 station(s); rooftop open: true
+putting away the rooftop (dishes and tickets on it): 409 STILL_USED
+"Juice corner" put away: 201; still a row; seen only with all=true

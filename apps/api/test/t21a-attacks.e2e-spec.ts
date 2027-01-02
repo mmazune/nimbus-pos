@@ -224,7 +224,7 @@ describe('3. limits: the lock, the day, only added', () => {
     expect(after).toBe(before);
     note(`a refused answer leaves the uses as they were (${before} → ${after})`);
   });
-  it("the evening is the venue's day, not the clock's: past midnight and the cut-off, last night's uses still count while its day is open", async () => {
+  it("T16B 0a (V3-108): 26 hours on, the night has let go: the new day's limit starts fresh", async () => {
     const t = new Date(Date.now() + 26 * 3600_000);
     clock.set(() => t);
     const b = await bill('ATK-3C');
@@ -238,9 +238,9 @@ describe('3. limits: the lock, the day, only added', () => {
       orderBy: { day: 'asc' },
     });
     clock.reset();
-    expect([y.status, y.body.code]).toEqual([409, 'LIMIT_REACHED']);
+    expect(y.status).toBe(200);
     note(
-      `26 hours on, the night of ${day?.day} still open (V3-66): the 15,000 already used still counts, LIMIT_REACHED`,
+      `26 hours on, the night of ${day?.day} let go (V3-108, four hours after its cut-off): a fresh limit, ${y.status}`,
     );
   });
 });

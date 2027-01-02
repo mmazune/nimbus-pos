@@ -1,0 +1,400 @@
+// ═══ T16B: stations as records, a dish's life, prices by day, crates, open bottles ═══
+// Plain ids, no back-relations on the older models: the older answers keep their shape.
+
+/// T16B part 2 (V3-51): what a station is. FOOD stations take food tickets, DRINKS drinks.
+enum StationKind {
+    FOOD
+    DRINKS
+}
+
+/// T16B part 2 (V3-51): a station as a record. The four of before keep their codes (KITCHEN,
+/// BAR, COLD_KITCHEN, DESSERT) in every branch; a new one gets its own code, and `prepStation`
+/// holds the old enum code its tickets are filed under (KITCHEN for food, BAR for drinks).
+model Station {
+    id               String      @id @default(cuid())
+    orgId            String      @map("org_id")
+    branchId         String      @map("branch_id")
+    code             String
+    name             String
+    kind             StationKind
+    prepStation      PrepStation @map("prep_station")
+    sortOrder        Int         @default(0) @map("sort_order")
+    storeId          String?     @map("store_id")
+    /// Added to a dish's own minutes before a ticket is late (null = the venue's 5).
+    lateMinutes      Int?        @map("late_minutes")
+    printerId        String?     @map("printer_id")
+    secondPrinterId  String?     @map("second_printer_id")
+    screens          Json?
+    /// Closed tonight: its unmade tickets went to `redirectToId`. The day's close opens it.
+    closedTonightAt  DateTime?   @map("closed_tonight_at")
+    closedTonightById String?    @map("closed_tonight_by_id")
+    closedTonightDay String?     @map("closed_tonight_day")
+    closedWhy        String?     @map("closed_why")
+    redirectToId     String?     @map("redirect_to_id")
+    /// The kitchen closed for food (and opened again), and last orders called, tonight.
+    foodClosedAt     DateTime?   @map("food_closed_at")
+    lastOrdersAt     DateTime?   @map("last_orders_at")
+    lastOrdersEndAt  DateTime?   @map("last_orders_end_at")
+    /// Put away, never deleted (it has work or history).
+    putAwayAt        DateTime?   @map("put_away_at")
+    putAwayById      String?     @map("put_away_by_id")
+    createdAt        DateTime    @default(now()) @map("created_at")
+    updatedAt        DateTime    @updatedAt @map("updated_at")
+
+    @@unique([branchId, code])
+    @@index([orgId])
+    @@map("stations")
+}
+
+/// T16B part 2: what happened to a station tonight (closed, redirected, opened, put away).
+model StationEvent {
+    id         String   @id @default(cuid())
+    orgId      String   @map("org_id")
+    branchId   String   @map("branch_id")
+    stationId  String   @map("station_id")
+    what       String
+    byId       String?  @map("by_id")
+    toId       String?  @map("to_id")
+    tickets    Int      @default(0)
+    words      String?
+    day        String?
+    at         DateTime @default(now())
+
+    @@index([stationId, at])
+    @@map("station_events")
+}
+
+/// T16B part 3 (V3-44): a dish's life.
+enum DishState {
+    BEING_WRITTEN
+    HEAD_CHEF_LOOKS
+    TO_WEIGH
+    WAITS_FOR_A_PRICE
+    ON_THE_MENU
+    RESTING
+    RETIRED
+}
+
+/// T16B part 3: every move of a dish's state, with who, when and their words. Append only.
+model DishStateMove {
+    id         String     @id @default(cuid())
+    orgId      String     @map("org_id")
+    branchId   String     @map("branch_id")
+    menuItemId String     @map("menu_item_id")
+    fromState  DishState? @map("from_state")
+    toState    DishState  @map("to_state")
+    versionNo  Int?       @map("version_no")
+    byId       String?    @map("by_id")
+    words      String?
+    at         DateTime   @default(now())
+
+    @@index([menuItemId, at])
+    @@map("dish_state_moves")
+}
+
+enum RecipeVersionKind {
+    FROM_NOW_ON
+    CORRECTION
+}
+
+/// T16B part 3: where a recipe version stands.
+enum RecipeVersionState {
+    WRITTEN
+    WITH_HEAD_CHEF
+    SENT_BACK
+    WAITS_FOR_MANAGER
+    LIVE
+    REPLACED
+    REFUSED
+}
+
+/// T16B part 3: a recipe is never overwritten. Each change is a new version; a sold line keeps
+/// the version it was made from.
+model RecipeVersion {
+    id             String             @id @default(cuid())
+    orgId          String             @map("org_id")
+    branchId       String             @map("branch_id")
+    menuItemId     String             @map("menu_item_id")
+    versionNo      Int                @map("version_no")
+    kind           RecipeVersionKind  @default(FROM_NOW_ON)
+    state          RecipeVersionState @default(WRITTEN)
+    writtenById    String             @map("written_by_id")
+    words          String?
+    headChefById   String?            @map("head_chef_by_id")
+    headChefAt     DateTime?          @map("head_chef_at")
+    sentBackWhy    String?            @map("sent_back_why")
+    sentBackById   String?            @map("sent_back_by_id")
+    sentBackAt     DateTime?          @map("sent_back_at")
+    /// A change on a dish that sells goes to the manager with the old and the new cost.
+    costBefore     Decimal?           @map("cost_before") @db.Decimal(18, 2)
+    costThen       Decimal?           @map("cost_then") @db.Decimal(18, 2)
+    answeredById   String?            @map("answered_by_id")
+    answeredAt     DateTime?          @map("answered_at")
+    liveAt         DateTime?          @map("live_at")
+    createdAt      DateTime           @default(now()) @map("created_at")
+
+    lines RecipeVersionLine[]
+
+    @@unique([menuItemId, versionNo])
+    @@index([branchId, state])
+    @@map("recipe_versions")
+}
+
+enum WeightWord {
+    AS_BOUGHT
+    CLEANED
+    COOKED
+    ON_THE_PLATE
+}
+
+/// T16B part 3: one line of a version. The amount is said as bought, cleaned, cooked or on the
+/// plate; `amountBase` is what leaves the shelf (as bought), in the item's base units.
+model RecipeVersionLine {
+    id              String        @id @default(cuid())
+    versionId       String        @map("version_id")
+    inventoryItemId String        @map("inventory_item_id")
+    amount          Decimal       @db.Decimal(18, 3)
+    unit            String
+    weightWord      WeightWord    @default(AS_BOUGHT) @map("weight_word")
+    yieldPercent    Decimal?      @map("yield_percent") @db.Decimal(9, 2)
+    amountBase      Int           @map("amount_base")
+    note            String?
+
+    version RecipeVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+
+    @@index([versionId])
+    @@map("recipe_version_lines")
+}
+
+/// T16B part 3: one plate weighed before the first price, by somebody of the store or office.
+model RecipeWeighing {
+    id           String   @id @default(cuid())
+    orgId        String   @map("org_id")
+    branchId     String   @map("branch_id")
+    menuItemId   String   @map("menu_item_id")
+    versionId    String   @map("version_id")
+    weighedById  String   @map("weighed_by_id")
+    parts        Json
+    offByPercent Decimal? @map("off_by_percent") @db.Decimal(9, 2)
+    words        String?
+    at           DateTime @default(now())
+
+    @@index([menuItemId])
+    @@map("recipe_weighings")
+}
+
+enum PriceKind {
+    NORMAL
+    TONIGHT
+}
+
+enum PriceState {
+    WAITS_FOR_YES
+    STARTING
+    LIVE
+    ENDED
+    TAKEN_BACK
+    REFUSED
+}
+
+/// T16B part 3: a price from a business day. The old price stays; a move of more than 20 %
+/// waits for the owner; a price that has not started can be taken back. Channel TABLE,
+/// TAKEAWAY or APP:<name>; a serving's own price carries its serving id, an extra its option id.
+model MenuItemPrice {
+    id                String     @id @default(cuid())
+    orgId             String     @map("org_id")
+    branchId          String     @map("branch_id")
+    menuItemId        String     @map("menu_item_id")
+    servingId         String?    @map("serving_id")
+    optionId          String?    @map("option_id")
+    channel           String     @default("TABLE")
+    kind              PriceKind  @default(NORMAL)
+    state             PriceState @default(STARTING)
+    amount            Decimal    @db.Decimal(18, 2)
+    startsOnDay       String     @map("starts_on_day")
+    endsOnDay         String?    @map("ends_on_day")
+    recipeCostThen    Decimal?   @map("recipe_cost_then") @db.Decimal(18, 2)
+    movePercent       Decimal?   @map("move_percent") @db.Decimal(9, 2)
+    setById           String     @map("set_by_id")
+    words             String?
+    approvalRequestId String?    @map("approval_request_id")
+    answeredById      String?    @map("answered_by_id")
+    answeredAt        DateTime?  @map("answered_at")
+    liveAt            DateTime?  @map("live_at")
+    endedAt           DateTime?  @map("ended_at")
+    takenBackById     String?    @map("taken_back_by_id")
+    takenBackAt       DateTime?  @map("taken_back_at")
+    createdAt         DateTime   @default(now()) @map("created_at")
+
+    @@index([menuItemId, channel, state])
+    @@index([branchId, startsOnDay])
+    @@map("menu_item_prices")
+}
+
+/// T16B part 4: a question a server asked a station, or told it (how many minutes; ten more).
+model StationQuestion {
+    id          String    @id @default(cuid())
+    orgId       String    @map("org_id")
+    branchId    String    @map("branch_id")
+    ticketId    String    @map("ticket_id")
+    orderItemId String?   @map("order_item_id")
+    kind        String
+    askedById   String?   @map("asked_by_id")
+    answer      String?
+    minutes     Int?
+    answeredById String?  @map("answered_by_id")
+    answeredAt  DateTime? @map("answered_at")
+    createdAt   DateTime  @default(now()) @map("created_at")
+
+    @@index([ticketId])
+    @@map("station_questions")
+}
+
+/// T16B part 5: crates and empties belong to a brewery, each kind with its deposit.
+model CrateKind {
+    id              String   @id @default(cuid())
+    orgId           String   @map("org_id")
+    branchId        String   @map("branch_id")
+    supplierId      String?  @map("supplier_id")
+    supplierName    String   @map("supplier_name")
+    name            String
+    piecesInCrate   Int      @map("pieces_in_crate")
+    depositPerCrate Decimal  @map("deposit_per_crate") @db.Decimal(18, 2)
+    depositPerPiece Decimal? @map("deposit_per_piece") @db.Decimal(18, 2)
+    startsOn        String   @map("starts_on")
+    setById         String?  @map("set_by_id")
+    createdAt       DateTime @default(now()) @map("created_at")
+
+    @@unique([branchId, supplierName, name])
+    @@map("crate_kinds")
+}
+
+enum CrateMoveKind {
+    CAME_FULL
+    EMPTIES_IN
+    WENT_BACK
+    LOST
+    COUNTED
+}
+
+/// T16B part 5: the crate book, append only. Full crates in with a delivery, empties from the
+/// bar into the store, empties back to the truck, a crate broken or gone (with a name).
+model CrateMove {
+    id          String        @id @default(cuid())
+    orgId       String        @map("org_id")
+    branchId    String        @map("branch_id")
+    crateKindId String        @map("crate_kind_id")
+    kind        CrateMoveKind
+    crates      Int
+    pieces      Int           @default(0)
+    value       Decimal       @db.Decimal(18, 2)
+    deliveryId  String?       @map("delivery_id")
+    businessDay String?       @map("business_day")
+    byId        String        @map("by_id")
+    secondById  String?       @map("second_by_id")
+    whoLostIt   String?       @map("who_lost_it")
+    words       String?
+    eventKey    String?       @unique @map("event_key")
+    at          DateTime      @default(now())
+
+    @@index([crateKindId, at])
+    @@map("crate_moves")
+}
+
+enum OpenBottleKind {
+    BOTTLE
+    KEG
+}
+
+enum OpenBottleState {
+    OPEN
+    FINISHED
+    BROKEN
+}
+
+/// T16B part 5: a bottle poured by the tot, or a keg, from opening to finished or broken.
+model OpenBottle {
+    id              String          @id @default(cuid())
+    orgId           String          @map("org_id")
+    branchId        String          @map("branch_id")
+    storeId         String          @map("store_id")
+    inventoryItemId String          @map("inventory_item_id")
+    kind            OpenBottleKind  @default(BOTTLE)
+    state           OpenBottleState @default(OPEN)
+    openedById      String          @map("opened_by_id")
+    openedAt        DateTime        @map("opened_at")
+    levelPercent    Decimal?        @map("level_percent") @db.Decimal(5, 2)
+    levelAt         DateTime?       @map("level_at")
+    levelById       String?         @map("level_by_id")
+    endedById       String?         @map("ended_by_id")
+    endedAt         DateTime?       @map("ended_at")
+    nextId          String?         @map("next_id")
+    words           String?
+    businessDay     String?         @map("business_day")
+
+    @@index([storeId, state])
+    @@map("open_bottles")
+}
+
+/// T16B part 5: poured another bottle than the one ordered.
+model BottleSubstitution {
+    id            String   @id @default(cuid())
+    orgId         String   @map("org_id")
+    branchId      String   @map("branch_id")
+    orderItemId   String?  @map("order_item_id")
+    orderedItemId String   @map("ordered_item_id")
+    pouredItemId  String   @map("poured_item_id")
+    amountBase    Int      @map("amount_base")
+    byId          String   @map("by_id")
+    words         String?
+    businessDay   String?  @map("business_day")
+    at            DateTime @default(now())
+
+    @@map("bottle_substitutions")
+}
+
+enum TransferState {
+    ON_ITS_WAY
+    RECEIVED
+    REFUSED
+}
+
+/// T16B part 5: stock moved from one station's store straight to another's, signed at both ends.
+/// Until the receiving end signs it stands on neither shelf.
+model StockTransfer {
+    id           String        @id @default(cuid())
+    orgId        String        @map("org_id")
+    branchId     String        @map("branch_id")
+    fromStoreId  String        @map("from_store_id")
+    toStoreId    String        @map("to_store_id")
+    state        TransferState @default(ON_ITS_WAY)
+    lines        Json
+    sentById     String        @map("sent_by_id")
+    sentAt       DateTime      @map("sent_at")
+    receivedById String?       @map("received_by_id")
+    receivedAt   DateTime?     @map("received_at")
+    words        String?
+    businessDay  String?       @map("business_day")
+
+    @@index([branchId, state])
+    @@map("stock_transfers")
+}
+
+/// T16B part 5: goods refused at the gate. Never ours: no stock row, no supplier paper.
+model GateRefusal {
+    id              String   @id @default(cuid())
+    orgId           String   @map("org_id")
+    branchId        String   @map("branch_id")
+    deliveryId      String?  @map("delivery_id")
+    supplierName    String   @map("supplier_name")
+    inventoryItemId String?  @map("inventory_item_id")
+    what            String
+    amountBase      Int?     @map("amount_base")
+    why             String
+    photoDocumentId String?  @map("photo_document_id")
+    byId            String   @map("by_id")
+    businessDay     String?  @map("business_day")
+    at              DateTime @default(now())
+
+    @@map("gate_refusals")
+}

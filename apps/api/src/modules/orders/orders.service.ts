@@ -1,6 +1,8 @@
 import { billFingerprint } from '../printing/bill-hash';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { assertDayOpen } from '../../common/day/day-open';
+import { clock } from '../../common/clock';
+import { refuseOutOfHours } from '../dishes/send-rules';
 import { recalcBill } from '../../common/money/bill-store';
 import { freezeAtSend } from '../../common/money/line-cost';
 import { assertNoPendingPayment } from '../../common/pay/payment-guards';
@@ -1171,6 +1173,10 @@ export class OrdersService {
       });
     }
 
+    // T16B parts 3 and 4: a dish outside its hours, food while the kitchen is closed for food,
+    // anything after last orders, is not sent; the answer says when it can be.
+    if (mode.kind === 'send') await refuseOutOfHours(tx, ctx, unsent, clock.now());
+
     // Sold-out lines are skipped and reported; counted items lose portions
     // with a guarded update, so two sends racing for the last one cannot both take it.
     // T9 phase 2 (03 section 6): in BLOCK mode a line whose dish cannot be made from the
@@ -1252,6 +1258,20 @@ export class OrdersService {
 
       const fireId = mode.kind === 'fire' ? (unsent.find((l) => l.fireId)?.fireId ?? null) : null;
       tickets = await this.kdsService.createTicketsForLines(tx, ctx, orderId, lineIds, { fireId });
+      // T16B part 3: a sold line keeps the recipe version it was made from and the price row
+      // it was sold on (the table price live when it went, at the amount on the line).
+      await tx.$executeRaw`
+        UPDATE "order_items" oi SET "recipe_version_id" = rv."id"
+          FROM "recipe_versions" rv
+         WHERE oi."id" = ANY(${lineIds}::text[]) AND oi."recipe_version_id" IS NULL
+           AND rv."menu_item_id" = oi."menu_item_id" AND rv."state"::text = 'LIVE'`;
+      await tx.$executeRaw`
+        UPDATE "order_items" oi SET "menu_item_price_id" = p."id"
+          FROM "menu_item_prices" p
+         WHERE oi."id" = ANY(${lineIds}::text[]) AND oi."menu_item_price_id" IS NULL
+           AND p."menu_item_id" = oi."menu_item_id" AND p."channel" = 'TABLE'
+           AND p."state"::text = 'LIVE' AND p."option_id" IS NULL
+           AND p."serving_id" IS NOT DISTINCT FROM oi."menu_item_serving_id"`;
 
       // Stock leaves with the send, in this transaction. A stock fault never stops a
       // dish reaching the kitchen (R18): it rolls back to the savepoint, is logged, and the

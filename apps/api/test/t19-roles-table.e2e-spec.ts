@@ -54,6 +54,12 @@ const T21A_KEYS = [
   'pos:handin:check',
 ];
 
+/** T16B: its fifteen new keys (rights.ts, "T16B" lines), and V3-105's nine for the manager. */
+export const T16B_KEYS = [
+  ...RIGHTS.filter((r) => r.ruling?.startsWith('T16B')).map((r) => r.key),
+  ...RIGHTS.filter((r) => r.ruling?.includes('T16B part 1 (V3-105)')).map((r) => r.key),
+];
+
 const ROLES = [
   'Owner',
   'Manager',
@@ -96,7 +102,9 @@ it('17 roles: after equals before, except 0e and the keys T19 adds', async () =>
   const before = readBefore();
   expect([...before.keys()].sort()).toEqual([...ROLES].sort());
   // T21A adds thirteen keys (migration 20270102090000_t21a_days; reports/T21A_CONNECTIONS.md).
-  const t19 = new Set([...T19_KEYS, ...T21A_KEYS]);
+  // T16B adds fifteen keys and gives the manager the books' nine writing keys (V3-105; migration
+  // 20270103110000_t16b_rights).
+  const t19 = new Set([...T19_KEYS, ...T21A_KEYS, ...T16B_KEYS]);
   const withRow = RIGHTS.filter((r) => r.hasRow).map((r) => r.key);
   const rows: string[] = [];
   const diff: string[] = [];
@@ -125,7 +133,9 @@ it('17 roles: after equals before, except 0e and the keys T19 adds', async () =>
     } else {
       // Every other role: only the keys T19 adds, each as rights.ts lists its holders.
       expect(addedOther).toEqual([]);
-      const listed = RIGHTS.filter((r) => t19.has(r.key) && r.holders.includes(role as any))
+      const listed = RIGHTS.filter(
+        (r) => t19.has(r.key) && r.holders.includes(role as any) && !was.has(r.key),
+      )
         .map((r) => r.key)
         .sort();
       expect(added).toEqual(listed);

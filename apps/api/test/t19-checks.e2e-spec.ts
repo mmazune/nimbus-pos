@@ -212,12 +212,13 @@ describe('Done-when 3: every check of 04, each on its own case', () => {
       key: 'pos:accounting:journals:create',
       untilAt: later(2 * H),
     });
-    expect([l.status, l.body.code]).toEqual([403, 'RS7_WALL']);
+    // T16B part 1 (V3-104): the owner may cross it, after one sentence; she is asked to be sure.
+    expect([l.status, l.body.code, l.body.wall]).toEqual([409, 'SURE', 'RS7_WALL']);
   });
 
-  it('pay never to a manager (R14)', async () => {
+  it('pay never to a manager (R14) but by the owner, when she is sure (V3-104)', async () => {
     const r = await give(owner, manager, { key: 'pos:hr:compensation:read', noEnd: true });
-    expect([r.status, r.body.code]).toEqual([403, 'PAY_TO_MANAGER']);
+    expect([r.status, r.body.code, r.body.wall]).toEqual([409, 'SURE', 'PAY_TO_MANAGER']);
   });
 
   it('no answer to one’s own ask, on any channel', async () => {

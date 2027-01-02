@@ -101,6 +101,8 @@ enum DocumentLinkType {
     VENDOR
     CUSTOMER
     OTHER
+    MENU_ITEM
+    GATE_REFUSAL
 }
 
 /// Link between a document and a business record (order, reservation, etc.).

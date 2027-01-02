@@ -112,7 +112,7 @@ describe('Part 7: who may read and write the books', () => {
     expect(after - before).toBeGreaterThanOrEqual(2);
   });
 
-  it('the manager and the auditor read it and write nothing by hand', async () => {
+  it('T16B part 1 (V3-105): the manager reads it and writes in it; the auditor writes nothing', async () => {
     for (const r of ['Manager', 'Auditor']) {
       for (const u of reads)
         expect([r, u, (await w.http().get(u).set(v.as(people[r].token))).status]).toEqual([
@@ -120,8 +120,13 @@ describe('Part 7: who may read and write the books', () => {
           u,
           200,
         ]);
-      expect([r, await writes(people[r])]).toEqual([r, [403, 403, 403, 403]]);
     }
+    expect(await writes(people.Auditor)).toEqual([403, 403, 403, 403]);
+    const m = await writes(people.Manager);
+    expect(m[0]).toBe(201);
+    expect(m[1]).toBe(200);
+    expect([201, 409]).toContain(m[2]);
+    expect([201, 409]).toContain(m[3]);
     // The manager reads pay as one sum; the owner and the auditor? The auditor too (no pay right).
     const mgr = await w.http().get('/api/accounting/trial-balance').set(v.as(people.Manager.token));
     expect(mgr.body.payAsOneSum).toBe(true);
@@ -154,11 +159,13 @@ describe('Part 7: who may read and write the books', () => {
         r.holders.filter((h) => !['Owner', 'Manager', 'Accountant', 'Auditor'].includes(h)),
       ]).toEqual([k, []]);
     }
-    // The writes: the accountant and (T19 0e) the owner; never the manager or the auditor.
+    // The writes: the accountant, (T19 0e) the owner and (T16B, V3-105) the manager; never the
+    // auditor. The owner's yes above the limit stays the owner's alone.
     const writesOnly = BOOKS.filter((k) => !/read/.test(k));
     for (const k of writesOnly) {
       const h = RIGHTS.find((x) => x.key === k)!.holders;
-      expect([k, h.includes('Manager'), h.includes('Auditor')]).toEqual([k, false, false]);
+      const owners = k === 'accounting:journals:approve';
+      expect([k, h.includes('Manager'), h.includes('Auditor')]).toEqual([k, !owners, false]);
     }
   });
 });
