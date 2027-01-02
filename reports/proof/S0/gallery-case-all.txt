@@ -1,5 +1,5 @@
-# S0 Done-when 1: the real case on the gallery, 2027-01-02T00:19:50.197Z
-# http://localhost:4390, 53 frames x 5 sizes x 3 sizes of letters
+# S0 Done-when 1: the real case on the gallery, 2027-01-02T01:31:36.420Z
+# http://localhost:4390, 54 frames x 5 sizes x 3 sizes of letters
 
 ok    frame-waiter-phone at 360x780, letters s: 24 lines read, cut 0, on text 0, sideways 0
 ok    frame-waiter-tablet at 360x780, letters s: 74 lines read, cut 0, on text 0, sideways 0
@@ -22,6 +22,7 @@ n/a   case-wall-23:48 at 360x780, letters s: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 360x780, letters s: not its screen (from 1024 wide)
 ok    page-parts-390 at 360x780, letters s: 200 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 360x780, letters s: 200 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 360x780, letters s: 23 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 360x780, letters s: not its screen (from 1024 wide)
 n/a   order-header at 360x780, letters s: not its screen (from 1024 wide)
 ok    band at 360x780, letters s: 2 lines read, cut 0, on text 0, sideways 0
@@ -75,6 +76,7 @@ n/a   case-wall-23:48 at 390x844, letters s: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 390x844, letters s: not its screen (from 1024 wide)
 ok    page-parts-390 at 390x844, letters s: 201 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 390x844, letters s: 201 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 390x844, letters s: 23 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 390x844, letters s: not its screen (from 1024 wide)
 n/a   order-header at 390x844, letters s: not its screen (from 1024 wide)
 ok    band at 390x844, letters s: 2 lines read, cut 0, on text 0, sideways 0
@@ -128,6 +130,7 @@ n/a   case-wall-23:48 at 800x1280, letters s: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 800x1280, letters s: not its screen (from 1024 wide)
 ok    page-parts-390 at 800x1280, letters s: 231 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 800x1280, letters s: 231 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 800x1280, letters s: 23 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 800x1280, letters s: not its screen (from 1024 wide)
 n/a   order-header at 800x1280, letters s: not its screen (from 1024 wide)
 ok    band at 800x1280, letters s: 2 lines read, cut 0, on text 0, sideways 0
@@ -181,6 +184,7 @@ ok    case-wall-23:48 at 1366x768, letters s: 222 lines read, cut 0, on text 0, 
 ok    case-wall-23:48-1280 at 1366x768, letters s: 222 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-390 at 1366x768, letters s: 249 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 1366x768, letters s: 249 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 1366x768, letters s: 23 lines read, cut 0, on text 0, sideways 0
 ok    touch-header at 1366x768, letters s: 5 lines read, cut 0, on text 0, sideways 0
 ok    order-header at 1366x768, letters s: 5 lines read, cut 0, on text 0, sideways 0
 ok    band at 1366x768, letters s: 2 lines read, cut 0, on text 0, sideways 0
@@ -234,6 +238,7 @@ ok    case-wall-23:48 at 1920x1080, letters s: 222 lines read, cut 0, on text 0,
 ok    case-wall-23:48-1280 at 1920x1080, letters s: 222 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-390 at 1920x1080, letters s: 250 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 1920x1080, letters s: 250 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 1920x1080, letters s: 23 lines read, cut 0, on text 0, sideways 0
 ok    touch-header at 1920x1080, letters s: 5 lines read, cut 0, on text 0, sideways 0
 ok    order-header at 1920x1080, letters s: 5 lines read, cut 0, on text 0, sideways 0
 ok    band at 1920x1080, letters s: 2 lines read, cut 0, on text 0, sideways 0
@@ -287,6 +292,7 @@ n/a   case-wall-23:48 at 360x780, letters m: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 360x780, letters m: not its screen (from 1024 wide)
 ok    page-parts-390 at 360x780, letters m: 200 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 360x780, letters m: 200 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 360x780, letters m: 23 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 360x780, letters m: not its screen (from 1024 wide)
 n/a   order-header at 360x780, letters m: not its screen (from 1024 wide)
 ok    band at 360x780, letters m: 2 lines read, cut 0, on text 0, sideways 0
@@ -340,6 +346,7 @@ n/a   case-wall-23:48 at 390x844, letters m: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 390x844, letters m: not its screen (from 1024 wide)
 ok    page-parts-390 at 390x844, letters m: 201 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 390x844, letters m: 201 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 390x844, letters m: 23 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 390x844, letters m: not its screen (from 1024 wide)
 n/a   order-header at 390x844, letters m: not its screen (from 1024 wide)
 ok    band at 390x844, letters m: 2 lines read, cut 0, on text 0, sideways 0
@@ -393,6 +400,7 @@ n/a   case-wall-23:48 at 800x1280, letters m: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 800x1280, letters m: not its screen (from 1024 wide)
 ok    page-parts-390 at 800x1280, letters m: 231 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 800x1280, letters m: 231 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 800x1280, letters m: 23 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 800x1280, letters m: not its screen (from 1024 wide)
 n/a   order-header at 800x1280, letters m: not its screen (from 1024 wide)
 ok    band at 800x1280, letters m: 2 lines read, cut 0, on text 0, sideways 0
@@ -446,6 +454,7 @@ ok    case-wall-23:48 at 1366x768, letters m: 212 lines read, cut 0, on text 0, 
 ok    case-wall-23:48-1280 at 1366x768, letters m: 212 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-390 at 1366x768, letters m: 249 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 1366x768, letters m: 249 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 1366x768, letters m: 23 lines read, cut 0, on text 0, sideways 0
 ok    touch-header at 1366x768, letters m: 5 lines read, cut 0, on text 0, sideways 0
 ok    order-header at 1366x768, letters m: 5 lines read, cut 0, on text 0, sideways 0
 ok    band at 1366x768, letters m: 2 lines read, cut 0, on text 0, sideways 0
@@ -499,6 +508,7 @@ ok    case-wall-23:48 at 1920x1080, letters m: 212 lines read, cut 0, on text 0,
 ok    case-wall-23:48-1280 at 1920x1080, letters m: 212 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-390 at 1920x1080, letters m: 250 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 1920x1080, letters m: 250 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 1920x1080, letters m: 23 lines read, cut 0, on text 0, sideways 0
 ok    touch-header at 1920x1080, letters m: 5 lines read, cut 0, on text 0, sideways 0
 ok    order-header at 1920x1080, letters m: 5 lines read, cut 0, on text 0, sideways 0
 ok    band at 1920x1080, letters m: 2 lines read, cut 0, on text 0, sideways 0
@@ -552,6 +562,7 @@ n/a   case-wall-23:48 at 360x780, letters l: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 360x780, letters l: not its screen (from 1024 wide)
 ok    page-parts-390 at 360x780, letters l: 200 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 360x780, letters l: 200 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 360x780, letters l: 23 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 360x780, letters l: not its screen (from 1024 wide)
 n/a   order-header at 360x780, letters l: not its screen (from 1024 wide)
 ok    band at 360x780, letters l: 2 lines read, cut 0, on text 0, sideways 0
@@ -605,6 +616,7 @@ n/a   case-wall-23:48 at 390x844, letters l: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 390x844, letters l: not its screen (from 1024 wide)
 ok    page-parts-390 at 390x844, letters l: 201 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 390x844, letters l: 201 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 390x844, letters l: 23 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 390x844, letters l: not its screen (from 1024 wide)
 n/a   order-header at 390x844, letters l: not its screen (from 1024 wide)
 ok    band at 390x844, letters l: 2 lines read, cut 0, on text 0, sideways 0
@@ -658,6 +670,7 @@ n/a   case-wall-23:48 at 800x1280, letters l: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 800x1280, letters l: not its screen (from 1024 wide)
 ok    page-parts-390 at 800x1280, letters l: 231 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 800x1280, letters l: 231 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 800x1280, letters l: 23 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 800x1280, letters l: not its screen (from 1024 wide)
 n/a   order-header at 800x1280, letters l: not its screen (from 1024 wide)
 ok    band at 800x1280, letters l: 2 lines read, cut 0, on text 0, sideways 0
@@ -711,6 +724,7 @@ ok    case-wall-23:48 at 1366x768, letters l: 197 lines read, cut 0, on text 0, 
 ok    case-wall-23:48-1280 at 1366x768, letters l: 197 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-390 at 1366x768, letters l: 249 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 1366x768, letters l: 249 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 1366x768, letters l: 23 lines read, cut 0, on text 0, sideways 0
 ok    touch-header at 1366x768, letters l: 5 lines read, cut 0, on text 0, sideways 0
 ok    order-header at 1366x768, letters l: 5 lines read, cut 0, on text 0, sideways 0
 ok    band at 1366x768, letters l: 2 lines read, cut 0, on text 0, sideways 0
@@ -764,6 +778,7 @@ ok    case-wall-23:48 at 1920x1080, letters l: 197 lines read, cut 0, on text 0,
 ok    case-wall-23:48-1280 at 1920x1080, letters l: 197 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-390 at 1920x1080, letters l: 250 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 1920x1080, letters l: 250 lines read, cut 0, on text 0, sideways 0
+ok    grounds at 1920x1080, letters l: 23 lines read, cut 0, on text 0, sideways 0
 ok    touch-header at 1920x1080, letters l: 5 lines read, cut 0, on text 0, sideways 0
 ok    order-header at 1920x1080, letters l: 5 lines read, cut 0, on text 0, sideways 0
 ok    band at 1920x1080, letters l: 2 lines read, cut 0, on text 0, sideways 0
@@ -797,4 +812,4 @@ ok    sheet-side at 1920x1080, letters l: 9 lines read, cut 0, on text 0, sidewa
 ok    wall-roomy at 1920x1080, letters l: 153 lines read, cut 0, on text 0, sideways 0
 ok    wall-compact at 1920x1080, letters l: 145 lines read, cut 0, on text 0, sideways 0
 
-looked 510 times, 63866 lines of text read, 0 faults
+looked 525 times, 64211 lines of text read, 0 faults

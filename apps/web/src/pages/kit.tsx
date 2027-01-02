@@ -40,6 +40,7 @@ import {
   type TextVariant,
 } from "@/components/kit";
 import { FrameState } from "@/components/kit/frame/FrameState";
+import { SetupTile } from "@/components/kit/laptop/SetupTile";
 import { en } from "@/words/en";
 import { Frame, SoloContext } from "@/components/kit-gallery/Frame";
 import { BackWalk, FrameParts } from "@/components/kit-gallery/FrameParts";
@@ -331,6 +332,44 @@ function Gallery() {
           <Field label="Reference" value="Not needed for cash" disabled />
           <Field label="Phone" value="+256 700 000 1" error="That number is too short." inputMode="tel" onChange={noop} />
         </div>
+        <Frame id="grounds" label="Parts by their ground (part 8): chips on a card, fields on the page, set-up tiles" width={1280} height={640}>
+          <div className="flex flex-col gap-kit-20 p-kit-24">
+            <Card label="Chips on a card (ground card)" padding="regular">
+              <Wrap>
+                <S caption="idle">
+                  <Chip label="Kitchen" count={4} ground="card" />
+                </S>
+                <S caption="current">
+                  <Chip label="All printers" count={7} current ground="card" />
+                </S>
+                <S caption="pressed">
+                  <Chip label="Bar" count={2} demo="pressed" ground="card" />
+                </S>
+                <S caption="keyboard focus">
+                  <Chip label="Till" count={1} demo="focus" ground="card" />
+                </S>
+                <S caption="disabled">
+                  <Chip label="Terrace" count={0} disabled ground="card" />
+                </S>
+              </Wrap>
+            </Card>
+            <Text variant="small" tone="muted">
+              Fields on the page ground (ground page): white with a soft shadow
+            </Text>
+            <div className="grid grid-cols-1 gap-kit-20 md:grid-cols-3">
+              <Field label="Find a receipt" placeholder="Number or amount" search ground="page" onChange={noop} />
+              <Field label="Find an item" value="Chips" demo="focus" search ground="page" onChange={noop} />
+              <Field label="Sold out" value="Not in this branch" disabled ground="page" />
+            </div>
+            <Card label="Floor set-up tiles (in a white card, as Manager-Floor)" padding="regular">
+              <div className="grid grid-cols-2 gap-kit-12 md:grid-cols-4">
+                <SetupTile name="T1" line="4 seats" onClick={noop} />
+                <SetupTile name="T12" line="6 seats" onClick={noop} />
+                <SetupTile name="V3" line="Not in use" muted onClick={noop} />
+              </div>
+            </Card>
+          </div>
+        </Frame>
       </Section>
 
       <Section id="tiles" title="TableTile">

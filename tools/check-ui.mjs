@@ -209,6 +209,7 @@ const PAIRS = [
   ['page-link', 'page-card'], ['page-link', 'page'], ['on-brand', 'ink-brand'], ['on-brand-2', 'ink-brand'],
   ['red', 'page-card'], ['red', 'red-t'], ['amber', 'page-card'], ['amber', 'amber-t'], ['green', 'page-card'],
   ['green', 'green-t'], ['bad', 'page-card'], ['now-ink', 'now-t'], ['page-ink', 'page-off'],
+  ['page-ink-2', 'page-line'], // the neutral badge of older screens (S0 part 8)
   ['on-brand', 'lead'], ['on-brand-2', 'lead'], ['lead-link', 'lead'], ['lead-gold', 'lead'],
   // the stage
   ['stage-ink', 'stage'], ['stage-ink-2', 'stage'], ['stage-ink-3', 'stage-raised-2'], ['stage-ink', 'stage-raised'],
